@@ -1,16 +1,19 @@
-import React, { useState } from 'react';
-import { ChevronDown, Filter, Cpu } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ChevronDown, Filter, Cpu, ChevronLeft, ChevronRight } from 'lucide-react';
 import { usePortfolio } from '../../../context/PortfolioContext';
 import { FilterService } from '../../../core/services/FilterService';
 import type { SortOption } from '../../../core/services/FilterService';
 import { RepositoryCard } from './RepositoryCard';
 import type { Project } from '../../../core/models/project';
 
+const ITEMS_PER_PAGE = 4; // Display 4 projects per page for a compact layout
+
 export const RepositoryList: React.FC = () => {
   const { projects, setSelectedProject } = usePortfolio();
 
   const [languageFilter, setLanguageFilter] = useState('All');
   const [sortBy, setSortBy] = useState<SortOption>('stars');
+  const [currentPage, setCurrentPage] = useState(1);
 
   const availableLanguages = ['All', ...FilterService.getAvailableLanguages(projects)];
 
@@ -19,6 +22,16 @@ export const RepositoryList: React.FC = () => {
     languageFilter,
     sortBy
   });
+
+  const totalPages = Math.max(1, Math.ceil(filteredProjects.length / ITEMS_PER_PAGE));
+
+  // Reset page when filter or sorting changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [languageFilter, sortBy]);
+
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const paginatedProjects = filteredProjects.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
   return (
     <div className="space-y-4">
@@ -44,7 +57,8 @@ export const RepositoryList: React.FC = () => {
       <div className="flex items-center justify-between gap-3 p-3 bg-[#161b22] border border-[#30363d] rounded-md flex-wrap">
         <div className="flex items-center gap-2">
           <span className="text-xs text-[#8b949e] font-semibold">
-            Showing <strong className="text-[#f0f6fc]">{filteredProjects.length}</strong> projects
+            Showing <strong className="text-[#f0f6fc]">{paginatedProjects.length}</strong> of{' '}
+            <strong className="text-[#f0f6fc]">{filteredProjects.length}</strong> projects
           </span>
           {languageFilter !== 'All' && (
             <button
@@ -87,7 +101,7 @@ export const RepositoryList: React.FC = () => {
         </div>
       </div>
 
-      {/* Project Cards List */}
+      {/* Paginated Project Cards List */}
       {filteredProjects.length === 0 ? (
         <div className="text-center py-12 bg-[#161b22] border border-[#30363d] rounded-md text-[#8b949e]">
           <Filter size={32} className="mx-auto mb-2 opacity-50 text-[#3fb950]" />
@@ -96,13 +110,56 @@ export const RepositoryList: React.FC = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3">
-          {filteredProjects.map((project: Project) => (
+          {paginatedProjects.map((project: Project) => (
             <RepositoryCard
               key={project.id}
               project={project}
               onSelect={(p) => setSelectedProject(p)}
             />
           ))}
+        </div>
+      )}
+
+      {/* Pagination Controls Bar */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between p-3 bg-[#161b22] border border-[#30363d] rounded-lg text-xs text-[#8b949e]">
+          <button
+            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+            disabled={currentPage === 1}
+            className={`gh-btn px-3 py-1.5 text-xs font-semibold flex items-center gap-1 ${
+              currentPage === 1 ? 'opacity-40 cursor-not-allowed' : 'hover:border-[#3fb950] text-[#f0f6fc]'
+            }`}
+          >
+            <ChevronLeft size={14} />
+            <span>Previous</span>
+          </button>
+
+          <div className="flex items-center gap-1.5 font-mono text-xs">
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+              <button
+                key={pageNum}
+                onClick={() => setCurrentPage(pageNum)}
+                className={`w-7 h-7 rounded-md font-bold transition-all text-xs ${
+                  currentPage === pageNum
+                    ? 'bg-[#238636] text-white shadow-sm'
+                    : 'bg-[#21262d] text-[#8b949e] hover:text-[#f0f6fc] hover:bg-[#30363d]'
+                }`}
+              >
+                {pageNum}
+              </button>
+            ))}
+          </div>
+
+          <button
+            onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+            disabled={currentPage === totalPages}
+            className={`gh-btn px-3 py-1.5 text-xs font-semibold flex items-center gap-1 ${
+              currentPage === totalPages ? 'opacity-40 cursor-not-allowed' : 'hover:border-[#3fb950] text-[#f0f6fc]'
+            }`}
+          >
+            <span>Next</span>
+            <ChevronRight size={14} />
+          </button>
         </div>
       )}
     </div>
