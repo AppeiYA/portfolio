@@ -30,15 +30,28 @@ export const RepositoryList: React.FC = () => {
     setCurrentPage(1);
   }, [languageFilter, sortBy]);
 
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    // Smooth scroll back to top of main content container on page change
+    setTimeout(() => {
+      const mainEl = document.getElementById('main-content');
+      if (mainEl) {
+        const yOffset = -80; // Offset for sticky header bar
+        const y = mainEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }, 50);
+  };
+
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const paginatedProjects = filteredProjects.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
   return (
     <div className="space-y-4">
-      {/* Header Info Banner */}
-      <div className="p-4 bg-[#161b22] border border-[#30363d] rounded-lg flex items-center justify-between">
+      {/* Header Info Banner (Responsive Count Badge: "31 Projects" on mobile, "31 Systems Projects" on sm+) */}
+      <div className="p-4 bg-[#161b22] border border-[#30363d] rounded-lg flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <Cpu size={20} className="text-[#3fb950]" />
+          <Cpu size={20} className="text-[#3fb950] flex-shrink-0" />
           <div>
             <h2 className="text-sm font-bold text-[#f0f6fc]">
               Featured Engineering & Systems Projects
@@ -48,13 +61,14 @@ export const RepositoryList: React.FC = () => {
             </p>
           </div>
         </div>
-        <span className="gh-badge gh-badge-primary text-xs font-semibold">
-          {projects.length} Systems Projects
+        <span className="gh-badge gh-badge-primary text-xs font-semibold whitespace-nowrap flex-shrink-0">
+          <span className="inline sm:hidden">{projects.length} Projects</span>
+          <span className="hidden sm:inline">{projects.length} Systems Projects</span>
         </span>
       </div>
 
       {/* Controls Filter Bar (Language & Sorting) */}
-      <div className="flex items-center justify-between gap-3 p-3 bg-[#161b22] border border-[#30363d] rounded-md flex-wrap">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 bg-[#161b22] border border-[#30363d] rounded-md">
         <div className="flex items-center gap-2">
           <span className="text-xs text-[#8b949e] font-semibold">
             Showing <strong className="text-[#f0f6fc]">{paginatedProjects.length}</strong> of{' '}
@@ -70,12 +84,12 @@ export const RepositoryList: React.FC = () => {
           )}
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <div className="relative">
+        <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
+          <div className="relative flex-1 sm:flex-none">
             <select
               value={languageFilter}
               onChange={(e) => setLanguageFilter(e.target.value)}
-              className="gh-input text-xs pr-8 py-1.5 cursor-pointer appearance-none bg-[#21262d]"
+              className="gh-input text-xs pr-8 py-1.5 cursor-pointer appearance-none bg-[#21262d] w-full"
             >
               {availableLanguages.map((lang) => (
                 <option key={lang} value={lang}>
@@ -86,11 +100,11 @@ export const RepositoryList: React.FC = () => {
             <ChevronDown size={12} className="absolute right-2.5 top-3 text-[#8b949e] pointer-events-none" />
           </div>
 
-          <div className="relative">
+          <div className="relative flex-1 sm:flex-none">
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="gh-input text-xs pr-8 py-1.5 cursor-pointer appearance-none bg-[#21262d]"
+              className="gh-input text-xs pr-8 py-1.5 cursor-pointer appearance-none bg-[#21262d] w-full"
             >
               <option value="stars">Sort by: Stars</option>
               <option value="updated">Sort by: Last updated</option>
@@ -120,11 +134,12 @@ export const RepositoryList: React.FC = () => {
         </div>
       )}
 
-      {/* Pagination Controls Bar */}
+      {/* Clean Single Next/Prev Responsive Pagination Bar */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between p-3 bg-[#161b22] border border-[#30363d] rounded-lg text-xs text-[#8b949e]">
+        <div className="flex items-center justify-between gap-3 p-3 bg-[#161b22] border border-[#30363d] rounded-lg text-xs text-[#8b949e]">
+          {/* Previous Button */}
           <button
-            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+            onClick={() => handlePageChange(Math.max(currentPage - 1, 1))}
             disabled={currentPage === 1}
             className={`gh-btn px-3 py-1.5 text-xs font-semibold flex items-center gap-1 ${
               currentPage === 1 ? 'opacity-40 cursor-not-allowed' : 'hover:border-[#3fb950] text-[#f0f6fc]'
@@ -134,11 +149,17 @@ export const RepositoryList: React.FC = () => {
             <span>Previous</span>
           </button>
 
-          <div className="flex items-center gap-1.5 font-mono text-xs">
+          {/* Mobile Page Indicator Text (small screens < sm) */}
+          <span className="inline sm:hidden font-mono text-xs text-[#f0f6fc] font-bold">
+            Page {currentPage} of {totalPages}
+          </span>
+
+          {/* Desktop/Tablet Numbered Buttons (sm+ screens) */}
+          <div className="hidden sm:flex items-center gap-1.5 font-mono text-xs">
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
               <button
                 key={pageNum}
-                onClick={() => setCurrentPage(pageNum)}
+                onClick={() => handlePageChange(pageNum)}
                 className={`w-7 h-7 rounded-md font-bold transition-all text-xs ${
                   currentPage === pageNum
                     ? 'bg-[#238636] text-white shadow-sm'
@@ -150,8 +171,9 @@ export const RepositoryList: React.FC = () => {
             ))}
           </div>
 
+          {/* Next Button */}
           <button
-            onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+            onClick={() => handlePageChange(Math.min(currentPage + 1, totalPages))}
             disabled={currentPage === totalPages}
             className={`gh-btn px-3 py-1.5 text-xs font-semibold flex items-center gap-1 ${
               currentPage === totalPages ? 'opacity-40 cursor-not-allowed' : 'hover:border-[#3fb950] text-[#f0f6fc]'

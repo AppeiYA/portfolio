@@ -36,13 +36,17 @@ export const Header: React.FC = () => {
     setActiveTab(tabId);
     setIsMobileMenuOpen(false);
 
-    // Auto-scroll to main content container so users on mobile instantly see target page content
+    // Overview regards the top of the whole page (profile photo & contact card) as top; other tabs scroll to main-content
     setTimeout(() => {
-      const mainEl = document.getElementById('main-content');
-      if (mainEl) {
-        const yOffset = -80; // Offset for sticky header bar
-        const y = mainEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
-        window.scrollTo({ top: y, behavior: 'smooth' });
+      if (tabId === 'overview') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        const mainEl = document.getElementById('main-content');
+        if (mainEl) {
+          const yOffset = -80; // Offset for sticky header bar
+          const y = mainEl.getBoundingClientRect().top + window.pageYOffset + yOffset;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
       }
     }, 50);
   };
