@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="24HR Truck Services">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1a33"/>
+      <stop offset="1" stop-color="#2f7fd6"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#g)"/>
+  <circle cx="650" cy="110" r="70" fill="#4a9be8" opacity="0.35"/>
+  <circle cx="120" cy="410" r="46" fill="#ffb36b" opacity="0.3"/>
+  <g fill="#f2f7ff" opacity="0.7">
+    <circle cx="520" cy="70" r="1.6"/><circle cx="700" cy="250" r="1.4"/><circle cx="90" cy="90" r="1.8"/>
+    <circle cx="430" cy="430" r="1.4"/><circle cx="740" cy="410" r="1.6"/><circle cx="300" cy="60" r="1.2"/>
+  </g>
+  <text x="64" y="250" fill="#f2f7ff" font-family="Bricolage Grotesque, Arial, sans-serif" font-size="52" font-weight="700">24HR Truck</text>
+  <text x="64" y="306" fill="#f2f7ff" font-family="Bricolage Grotesque, Arial, sans-serif" font-size="52" font-weight="700" opacity="0.75">Services</text>
+</svg>

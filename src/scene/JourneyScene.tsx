@@ -2,6 +2,7 @@ import { useMemo, useRef, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import {
   CatmullRomCurve3,
+  Color,
   DoubleSide,
   MathUtils,
   Vector3,
@@ -39,7 +40,9 @@ function sideShift(width: number, height: number, depth: number) {
 
 interface Palette {
   line: string;
-  dim: string;
+  ink: string;
+  star: string;
+  cyan: string;
   planet: string;
 }
 
@@ -47,9 +50,11 @@ function readPalette(): Palette {
   const style = getComputedStyle(document.documentElement);
   const get = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
   return {
-    line: get('--color-line', '#ffffff'),
-    dim: get('--color-muted', '#a3a3a3'),
-    planet: get('--color-bad', '#8a8a8a'),
+    line: get('--color-line', '#6fb8ff'),
+    ink: get('--color-ink', '#f2f7ff'),
+    star: get('--color-star', '#ffb36b'),
+    cyan: get('--color-ok', '#7fd6e6'),
+    planet: get('--color-planet', '#3f5488'),
   };
 }
 
@@ -72,21 +77,33 @@ function buildCurves() {
   return { main, stops };
 }
 
-// Tiny stars in a wide volume around the path.
-function makeStarField(count: number, spread: number) {
+// Tiny stars in a wide volume around the path. Most are white,
+// a few are pale blue and a few are warm gold.
+function makeStarField(count: number, spread: number, tints: string[]) {
   const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const rgb = tints.map((tint) => new Color(tint));
   for (let i = 0; i < count; i += 1) {
     positions[i * 3] = (Math.random() * 2 - 1) * spread;
     positions[i * 3 + 1] = (Math.random() * 2 - 1) * spread * 0.72;
     positions[i * 3 + 2] = -26 + Math.random() * 32;
+    const roll = Math.random();
+    const color = rgb[roll < 0.7 ? 0 : roll < 0.88 ? 1 : 2];
+    colors[i * 3] = color.r;
+    colors[i * 3 + 1] = color.g;
+    colors[i * 3 + 2] = color.b;
   }
-  return positions;
+  return { positions, colors };
 }
 
 function Stars({ light, reduced, palette }: { light: boolean; reduced: boolean; palette: Palette }) {
   const groupRef = useRef<Group>(null);
-  const small = useMemo(() => makeStarField(light ? 180 : 420, 22), [light]);
-  const bright = useMemo(() => makeStarField(light ? 26 : 64, 20), [light]);
+  const tints = useMemo(
+    () => [palette.ink, palette.line, palette.star],
+    [palette.ink, palette.line, palette.star],
+  );
+  const small = useMemo(() => makeStarField(light ? 180 : 420, 22, tints), [light, tints]);
+  const bright = useMemo(() => makeStarField(light ? 26 : 64, 20, tints), [light, tints]);
 
   useFrame((state) => {
     if (reduced || !groupRef.current) return;
@@ -97,27 +114,29 @@ function Stars({ light, reduced, palette }: { light: boolean; reduced: boolean; 
     <group ref={groupRef}>
       <points>
         <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[small, 3]} />
+          <bufferAttribute attach="attributes-position" args={[small.positions, 3]} />
+          <bufferAttribute attach="attributes-color" args={[small.colors, 3]} />
         </bufferGeometry>
         <pointsMaterial
-          color={palette.line}
-          size={0.035}
+          vertexColors
+          size={0.04}
           sizeAttenuation
           transparent
-          opacity={0.45}
+          opacity={0.55}
           depthWrite={false}
         />
       </points>
       <points>
         <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[bright, 3]} />
+          <bufferAttribute attach="attributes-position" args={[bright.positions, 3]} />
+          <bufferAttribute attach="attributes-color" args={[bright.colors, 3]} />
         </bufferGeometry>
         <pointsMaterial
-          color={palette.line}
-          size={0.07}
+          vertexColors
+          size={0.08}
           sizeAttenuation
           transparent
-          opacity={0.85}
+          opacity={0.9}
           depthWrite={false}
         />
       </points>
@@ -188,8 +207,8 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
       const group = stopRefs.current[index];
       if (material && litFlags.current[index] !== lit) {
         litFlags.current[index] = lit;
-        material.color.set(lit ? palette.line : palette.planet);
-        material.emissiveIntensity = lit ? 0.3 : 0;
+        material.color.set(lit ? palette.ink : palette.planet);
+        material.emissiveIntensity = lit ? 0.35 : 0;
       }
       if (group) {
         const pulse = reduced ? 0 : Math.sin(elapsed * 2.2 + index) * 0.05;
@@ -208,7 +227,7 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
       }
     }
     if (moonMatRef.current) {
-      moonMatRef.current.opacity = queueLit ? 0.95 : 0;
+      moonMatRef.current.opacity = queueLit ? 1 : 0;
     }
 
     // Normal mode: the camera travels with the light. Reduced motion: still shot.
@@ -235,7 +254,7 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
       {/* Full path, dim until the light passes */}
       <mesh>
         <tubeGeometry args={[main, light ? 70 : 130, 0.03, 6, false]} />
-        <meshBasicMaterial color={palette.line} transparent opacity={0.16} depthWrite={false} />
+        <meshBasicMaterial color={palette.line} transparent opacity={0.28} depthWrite={false} />
       </mesh>
       {/* Lit part of the path */}
       <mesh ref={litTubeRef}>
@@ -257,7 +276,7 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
                   stopMatRefs.current[index] = material;
                 }}
                 color={palette.planet}
-                emissive={palette.line}
+                emissive={palette.ink}
                 emissiveIntensity={0}
                 roughness={0.85}
                 metalness={0}
@@ -269,7 +288,7 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
                 <meshBasicMaterial
                   color={palette.line}
                   transparent
-                  opacity={0.38}
+                  opacity={0.45}
                   depthWrite={false}
                 />
               </mesh>
@@ -289,7 +308,7 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
         </mesh>
         <mesh ref={moonRef} visible={false}>
           <sphereGeometry args={[0.13, 14, 14]} />
-          <meshBasicMaterial ref={moonMatRef} color={palette.line} transparent opacity={0} />
+          <meshBasicMaterial ref={moonMatRef} color={palette.cyan} transparent opacity={0} />
         </mesh>
       </group>
 
@@ -297,18 +316,18 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
       <group ref={packetRef}>
         <mesh>
           <sphereGeometry args={[0.32, 14, 14]} />
-          <meshBasicMaterial color={palette.line} transparent opacity={0.1} depthWrite={false} />
+          <meshBasicMaterial color={palette.star} transparent opacity={0.12} depthWrite={false} />
         </mesh>
         <mesh>
           <sphereGeometry args={[0.09, 12, 12]} />
-          <meshBasicMaterial color={palette.line} />
+          <meshBasicMaterial color={palette.star} />
         </mesh>
         <mesh>
           <planeGeometry args={[0.85, 0.032]} />
           <meshBasicMaterial
-            color={palette.line}
+            color={palette.star}
             transparent
-            opacity={0.85}
+            opacity={0.9}
             side={DoubleSide}
             depthWrite={false}
           />
@@ -316,9 +335,9 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
         <mesh rotation={[0, 0, Math.PI / 2]}>
           <planeGeometry args={[0.85, 0.032]} />
           <meshBasicMaterial
-            color={palette.line}
+            color={palette.star}
             transparent
-            opacity={0.85}
+            opacity={0.9}
             side={DoubleSide}
             depthWrite={false}
           />
@@ -326,9 +345,9 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
         <mesh rotation={[0, 0, Math.PI / 4]}>
           <planeGeometry args={[0.45, 0.022]} />
           <meshBasicMaterial
-            color={palette.line}
+            color={palette.star}
             transparent
-            opacity={0.5}
+            opacity={0.55}
             side={DoubleSide}
             depthWrite={false}
           />
@@ -336,9 +355,9 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
         <mesh rotation={[0, 0, -Math.PI / 4]}>
           <planeGeometry args={[0.45, 0.022]} />
           <meshBasicMaterial
-            color={palette.line}
+            color={palette.star}
             transparent
-            opacity={0.5}
+            opacity={0.55}
             side={DoubleSide}
             depthWrite={false}
           />
@@ -354,7 +373,7 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
         >
           <sphereGeometry args={[0.07, 10, 10]} />
           <meshBasicMaterial
-            color={palette.line}
+            color={palette.star}
             transparent
             opacity={0.7 - index * 0.14}
             depthWrite={false}

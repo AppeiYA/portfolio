@@ -1,13 +1,15 @@
 @theme {
-  --color-bg: #050505;
-  --color-ink: #f5f5f5;
-  --color-line: #ffffff;
-  --color-action: #ffffff;
-  --color-ok: #d4d4d4;
-  --color-bad: #8a8a8a;
-  --color-card: #0b0b0b;
-  --color-edge: #2a2a2a;
-  --color-muted: #a3a3a3;
+  --color-bg: #081428;
+  --color-ink: #f2f7ff;
+  --color-line: #6fb8ff;
+  --color-action: #4a9be8;
+  --color-ok: #7fd6e6;
+  --color-bad: #ff8a70;
+  --color-star: #ffb36b;
+  --color-planet: #3f5488;
+  --color-card: #0b1a33;
+  --color-edge: #1e3355;
+  --color-muted: #9fb2d0;
 
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
@@ -15,7 +17,10 @@
 
 :root {
   color-scheme: dark;
-  --focus-ring: #ffffff;
+  --focus-ring: #6fb8ff;
+  /* Scene colours, read by the 3D scene. */
+  --color-star: #ffb36b;
+  --color-planet: #3f5488;
 }
 
 html {
@@ -24,10 +29,20 @@ html {
 
 body {
   margin: 0;
-  background-color: #050505;
-  color: #f5f5f5;
+  background-color: #081428;
+  color: #f2f7ff;
   font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Nebula glow behind the page. Flat colours fade into the space blue. */
+.space-bg {
+  background:
+    radial-gradient(60rem 40rem at 85% -5%, rgb(74 155 232 / 0.34), transparent 60%),
+    radial-gradient(48rem 36rem at -10% 30%, rgb(139 92 246 / 0.2), transparent 62%),
+    radial-gradient(52rem 40rem at 80% 78%, rgb(255 138 92 / 0.16), transparent 62%),
+    radial-gradient(40rem 30rem at 10% 100%, rgb(74 155 232 / 0.18), transparent 60%),
+    linear-gradient(180deg, #081428 0%, #0a1830 55%, #081428 100%);
 }
 
 :focus-visible {
