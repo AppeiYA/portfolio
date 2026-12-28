@@ -78,6 +78,11 @@ export const projects: ProjectItem[] = [
     liveLabel: 'rayonnertravels.com',
   },
   {
+    name: 'SAGE',
+    type: 'Backend · Go · Security (SIEM)',
+    summary: 'An event-driven SIEM security platform built in Go, under NDA.',
+  },
+  {
     name: 'Attendance system',
     type: 'Backend · System design · In progress',
     summary: 'Go, PostgreSQL and tenant isolation. A system design case study.',
