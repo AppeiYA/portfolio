@@ -88,7 +88,6 @@ export default function App() {
     <div className="relative isolate min-h-screen bg-bg font-body text-ink">
       <Journey3D />
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1] bg-bg/55 lg:hidden" />
-      <div aria-hidden="true" className="scrim-column hidden lg:block" />
       <a
         href="#client"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:font-medium"
@@ -100,7 +99,7 @@ export default function App() {
         <header className="flex items-center justify-between gap-3 pt-5">
           <a
             href="#top"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink font-display text-sm font-bold tracking-wide text-white"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink font-display text-sm font-bold tracking-wide text-bg"
             aria-label="Peterpaul Emmanuel Akintoye, back to top"
           >
             PE
@@ -122,7 +121,7 @@ export default function App() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
                 href={contact.mailto}
-                className="inline-flex items-center gap-2 rounded-xl bg-action px-5 py-3 font-display text-sm font-semibold text-white transition-colors hover:bg-action/90"
+                className="inline-flex items-center gap-2 rounded-xl bg-action px-5 py-3 font-display text-sm font-semibold text-bg transition-colors hover:bg-action/90"
               >
                 <MailIcon />
                 Send request
@@ -270,7 +269,7 @@ export default function App() {
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <a
                   href={contact.mailto}
-                  className="inline-flex items-center gap-2 rounded-xl bg-action px-5 py-3 font-display text-sm font-semibold text-white transition-colors hover:bg-action/90"
+                  className="inline-flex items-center gap-2 rounded-xl bg-action px-5 py-3 font-display text-sm font-semibold text-bg transition-colors hover:bg-action/90"
                 >
                   <MailIcon />
                   Send request

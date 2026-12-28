@@ -1,12 +1,13 @@
 import { useMemo, useRef, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Billboard, RoundedBox } from '@react-three/drei';
 import {
   CatmullRomCurve3,
+  DoubleSide,
   MathUtils,
   Vector3,
   type Group,
   type Mesh,
+  type MeshBasicMaterial,
   type MeshStandardMaterial,
   type PerspectiveCamera,
 } from 'three';
@@ -17,8 +18,10 @@ export interface JourneySceneProps {
   light: boolean;
 }
 
-// One stop in the 3D path for each HTML stop, in the same order.
+// One planet in the 3D path for each HTML stop, in the same order.
 const STOP_U = [0.11, 0.31, 0.51, 0.71, 0.91];
+const PLANET_SIZES = [0.4, 0.3, 0.46, 0.32, 0.42];
+const RINGED = new Set([1, 3, 4]);
 const QUEUE_INDEX = 3;
 const START_U = 0.02;
 const SPAN_U = 0.96;
@@ -36,21 +39,17 @@ function sideShift(width: number, height: number, depth: number) {
 
 interface Palette {
   line: string;
-  action: string;
-  edge: string;
-  ok: string;
-  card: string;
+  dim: string;
+  planet: string;
 }
 
 function readPalette(): Palette {
   const style = getComputedStyle(document.documentElement);
   const get = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
   return {
-    line: get('--color-line', '#1d4ed8'),
-    action: get('--color-action', '#c2410c'),
-    edge: get('--color-edge', '#d5deea'),
-    ok: get('--color-ok', '#166534'),
-    card: get('--color-card', '#ffffff'),
+    line: get('--color-line', '#ffffff'),
+    dim: get('--color-muted', '#a3a3a3'),
+    planet: get('--color-bad', '#8a8a8a'),
   };
 }
 
@@ -70,29 +69,68 @@ function buildCurves() {
     0.5,
   );
   const stops = STOP_U.map((u) => main.getPointAt(u));
-  const queue = stops[QUEUE_INDEX];
-  // A job leaves the main path at the queue stop and returns to it.
-  const branch = new CatmullRomCurve3(
-    [
-      queue.clone().add(new Vector3(0.05, -0.05, 0)),
-      queue.clone().add(new Vector3(1.5, -0.15, 0.8)),
-      queue.clone().add(new Vector3(2.5, -0.95, 0.1)),
-      queue.clone().add(new Vector3(1.6, -1.75, -0.7)),
-      queue.clone().add(new Vector3(0.45, -1.15, -0.25)),
-      queue.clone().add(new Vector3(0.12, -0.4, 0.12)),
-    ],
-    true,
-    'catmullrom',
-    0.5,
+  return { main, stops };
+}
+
+// Tiny stars in a wide volume around the path.
+function makeStarField(count: number, spread: number) {
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count; i += 1) {
+    positions[i * 3] = (Math.random() * 2 - 1) * spread;
+    positions[i * 3 + 1] = (Math.random() * 2 - 1) * spread * 0.72;
+    positions[i * 3 + 2] = -26 + Math.random() * 32;
+  }
+  return positions;
+}
+
+function Stars({ light, reduced, palette }: { light: boolean; reduced: boolean; palette: Palette }) {
+  const groupRef = useRef<Group>(null);
+  const small = useMemo(() => makeStarField(light ? 180 : 420, 22), [light]);
+  const bright = useMemo(() => makeStarField(light ? 26 : 64, 20), [light]);
+
+  useFrame((state) => {
+    if (reduced || !groupRef.current) return;
+    groupRef.current.rotation.z = state.clock.elapsedTime * 0.006;
+  });
+
+  return (
+    <group ref={groupRef}>
+      <points>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[small, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          color={palette.line}
+          size={0.035}
+          sizeAttenuation
+          transparent
+          opacity={0.45}
+          depthWrite={false}
+        />
+      </points>
+      <points>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[bright, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          color={palette.line}
+          size={0.07}
+          sizeAttenuation
+          transparent
+          opacity={0.85}
+          depthWrite={false}
+        />
+      </points>
+    </group>
   );
-  return { main, stops, branch };
 }
 
 function Journey({ progressRef, reduced, light }: JourneySceneProps) {
   const palette = useMemo(readPalette, []);
-  const { main, stops, branch } = useMemo(buildCurves, []);
+  const { main, stops } = useMemo(buildCurves, []);
   const packetRef = useRef<Group>(null);
-  const jobRef = useRef<Group>(null);
+  const moonRef = useRef<Mesh>(null);
+  const moonMatRef = useRef<MeshBasicMaterial>(null);
   const litTubeRef = useRef<Mesh>(null);
   const trailRefs = useRef<(Mesh | null)[]>([]);
   const stopRefs = useRef<(Group | null)[]>([]);
@@ -112,18 +150,17 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
     uRef.current = u;
     const elapsed = reduced ? 0 : state.clock.elapsedTime;
 
-    // The request packet rides the main path.
+    // The light rides the main path from planet to planet.
     main.getPointAt(u, point);
     if (packetRef.current) {
       packetRef.current.position.copy(point);
       if (!reduced) {
-        packetRef.current.rotation.x = Math.sin(elapsed * 1.3) * 0.35;
-        packetRef.current.rotation.y = elapsed * 0.9;
-        packetRef.current.rotation.z = Math.sin(elapsed * 0.8) * 0.2;
+        packetRef.current.rotation.z = elapsed * 0.5;
+        packetRef.current.scale.setScalar(1 + Math.sin(elapsed * 3) * 0.08);
       }
     }
 
-    // Short trail behind the packet.
+    // Short trail behind the light.
     for (let i = 0; i < trailCount; i += 1) {
       const mesh = trailRefs.current[i];
       if (!mesh) continue;
@@ -137,44 +174,44 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
       }
     }
 
-    // The lit part of the path grows behind the packet.
+    // The lit part of the path grows behind the light.
     const geometry = litTubeRef.current?.geometry;
     if (geometry?.index) {
       const triangles = Math.floor(geometry.index.count / 6);
       geometry.setDrawRange(0, Math.ceil(triangles * u) * 6);
     }
 
-    // Each stop lights up when the packet reaches it.
+    // Each planet lights up when the light reaches it.
     for (let index = 0; index < STOP_U.length; index += 1) {
       const lit = u >= STOP_U[index];
       const material = stopMatRefs.current[index];
       const group = stopRefs.current[index];
       if (material && litFlags.current[index] !== lit) {
         litFlags.current[index] = lit;
-        material.color.set(lit ? palette.line : palette.edge);
-        material.emissive.set(lit ? palette.line : palette.card);
-        material.emissiveIntensity = lit ? 0.45 : 0;
+        material.color.set(lit ? palette.line : palette.planet);
+        material.emissiveIntensity = lit ? 0.3 : 0;
       }
       if (group) {
-        const pulse = reduced ? 0 : Math.sin(elapsed * 2.2 + index) * 0.06;
-        const target = lit ? 1.12 + pulse : 0.82;
+        const pulse = reduced ? 0 : Math.sin(elapsed * 2.2 + index) * 0.05;
+        const target = lit ? 1.1 + pulse : 0.9;
         group.scale.setScalar(reduced ? target : MathUtils.damp(group.scale.x, target, 5, dt));
       }
     }
 
-    // At the queue stop, a job leaves the main path, loops, and comes back.
+    // At the queue planet, a moon leaves the path, loops, and comes back.
     const queueLit = u >= STOP_U[QUEUE_INDEX];
-    if (jobRef.current) {
-      jobRef.current.visible = queueLit;
+    if (moonRef.current) {
+      moonRef.current.visible = queueLit;
       if (queueLit) {
-        const t = reduced ? 0.55 : (elapsed * 0.3) % 1;
-        branch.getPointAt(t, point);
-        jobRef.current.position.copy(point);
-        if (!reduced) jobRef.current.rotation.y = elapsed * 1.6;
+        const angle = reduced ? 0.9 : elapsed * 0.9;
+        moonRef.current.position.set(Math.cos(angle) * 1.15, Math.sin(angle) * 1.15, 0);
       }
     }
+    if (moonMatRef.current) {
+      moonMatRef.current.opacity = queueLit ? 0.95 : 0;
+    }
 
-    // Normal mode: the camera travels with the packet. Reduced motion: still shot.
+    // Normal mode: the camera travels with the light. Reduced motion: still shot.
     const camera = state.camera as PerspectiveCamera;
     // The camera stays on the centre line so the shifted scene sits in the right margin.
     if (reduced) {
@@ -193,63 +230,119 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
 
   return (
     <group position={[shift, 0, 0]} rotation={[0.05, 0.2, 0.02]}>
-      {/* Full path, dim until the packet passes */}
+      <Stars light={light} reduced={reduced} palette={palette} />
+
+      {/* Full path, dim until the light passes */}
       <mesh>
-        <tubeGeometry args={[main, light ? 70 : 130, 0.065, 8, false]} />
-        <meshBasicMaterial color={palette.line} transparent opacity={0.22} depthWrite={false} />
+        <tubeGeometry args={[main, light ? 70 : 130, 0.03, 6, false]} />
+        <meshBasicMaterial color={palette.line} transparent opacity={0.16} depthWrite={false} />
       </mesh>
       {/* Lit part of the path */}
       <mesh ref={litTubeRef}>
-        <tubeGeometry args={[main, light ? 70 : 130, 0.075, 8, false]} />
-        <meshBasicMaterial color={palette.line} transparent opacity={0.95} />
-      </mesh>
-      {/* Queue branch */}
-      <mesh>
-        <tubeGeometry args={[branch, 64, 0.045, 6, true]} />
-        <meshBasicMaterial color={palette.action} transparent opacity={0.4} depthWrite={false} />
+        <tubeGeometry args={[main, light ? 70 : 130, 0.04, 6, false]} />
+        <meshBasicMaterial color={palette.line} transparent opacity={0.9} />
       </mesh>
 
       {stops.map((stop, index) => (
-        <Billboard key={index} position={[stop.x, stop.y, stop.z]}>
+        <group key={index} position={[stop.x, stop.y, stop.z]}>
           <group
             ref={(node) => {
               stopRefs.current[index] = node;
             }}
           >
             <mesh>
-              <torusGeometry args={[0.3, 0.065, 12, 36]} />
+              <sphereGeometry args={[PLANET_SIZES[index], light ? 16 : 28, light ? 16 : 28]} />
               <meshStandardMaterial
                 ref={(material) => {
                   stopMatRefs.current[index] = material;
                 }}
-                color={palette.edge}
-                roughness={0.35}
-                metalness={0.15}
+                color={palette.planet}
+                emissive={palette.line}
+                emissiveIntensity={0}
+                roughness={0.85}
+                metalness={0}
               />
             </mesh>
-            <mesh>
-              <sphereGeometry args={[0.09, 12, 12]} />
-              <meshBasicMaterial color={palette.card} />
-            </mesh>
+            {RINGED.has(index) && (
+              <mesh rotation={[Math.PI / 2.5, 0.35, 0.25]}>
+                <torusGeometry args={[PLANET_SIZES[index] * 1.75, 0.012, 6, 48]} />
+                <meshBasicMaterial
+                  color={palette.line}
+                  transparent
+                  opacity={0.38}
+                  depthWrite={false}
+                />
+              </mesh>
+            )}
           </group>
-        </Billboard>
+        </group>
       ))}
 
-      {/* Request packet */}
+      {/* Queue planet: a moon orbits it, then returns to the path */}
+      <group
+        position={[stops[QUEUE_INDEX].x, stops[QUEUE_INDEX].y, stops[QUEUE_INDEX].z]}
+        rotation={[1.15, 0.2, 0]}
+      >
+        <mesh>
+          <torusGeometry args={[1.15, 0.008, 6, 64]} />
+          <meshBasicMaterial color={palette.line} transparent opacity={0.25} depthWrite={false} />
+        </mesh>
+        <mesh ref={moonRef} visible={false}>
+          <sphereGeometry args={[0.13, 14, 14]} />
+          <meshBasicMaterial ref={moonMatRef} color={palette.line} transparent opacity={0} />
+        </mesh>
+      </group>
+
+      {/* The light: a small star that travels the path */}
       <group ref={packetRef}>
         <mesh>
-          <sphereGeometry args={[0.58, 14, 14]} />
-          <meshBasicMaterial color={palette.action} transparent opacity={0.09} depthWrite={false} />
+          <sphereGeometry args={[0.32, 14, 14]} />
+          <meshBasicMaterial color={palette.line} transparent opacity={0.1} depthWrite={false} />
         </mesh>
-        <RoundedBox args={[0.46, 0.46, 0.46]} radius={0.09} smoothness={light ? 2 : 3}>
-          <meshStandardMaterial
-            color={palette.action}
-            emissive={palette.action}
-            emissiveIntensity={0.25}
-            roughness={0.3}
-            metalness={0.1}
+        <mesh>
+          <sphereGeometry args={[0.09, 12, 12]} />
+          <meshBasicMaterial color={palette.line} />
+        </mesh>
+        <mesh>
+          <planeGeometry args={[0.85, 0.032]} />
+          <meshBasicMaterial
+            color={palette.line}
+            transparent
+            opacity={0.85}
+            side={DoubleSide}
+            depthWrite={false}
           />
-        </RoundedBox>
+        </mesh>
+        <mesh rotation={[0, 0, Math.PI / 2]}>
+          <planeGeometry args={[0.85, 0.032]} />
+          <meshBasicMaterial
+            color={palette.line}
+            transparent
+            opacity={0.85}
+            side={DoubleSide}
+            depthWrite={false}
+          />
+        </mesh>
+        <mesh rotation={[0, 0, Math.PI / 4]}>
+          <planeGeometry args={[0.45, 0.022]} />
+          <meshBasicMaterial
+            color={palette.line}
+            transparent
+            opacity={0.5}
+            side={DoubleSide}
+            depthWrite={false}
+          />
+        </mesh>
+        <mesh rotation={[0, 0, -Math.PI / 4]}>
+          <planeGeometry args={[0.45, 0.022]} />
+          <meshBasicMaterial
+            color={palette.line}
+            transparent
+            opacity={0.5}
+            side={DoubleSide}
+            depthWrite={false}
+          />
+        </mesh>
       </group>
 
       {Array.from({ length: trailCount }, (_, index) => (
@@ -259,23 +352,15 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
             trailRefs.current[index] = node;
           }}
         >
-          <sphereGeometry args={[0.11, 10, 10]} />
-          <meshBasicMaterial color={palette.line} transparent opacity={0.75 - index * 0.14} depthWrite={false} />
+          <sphereGeometry args={[0.07, 10, 10]} />
+          <meshBasicMaterial
+            color={palette.line}
+            transparent
+            opacity={0.7 - index * 0.14}
+            depthWrite={false}
+          />
         </mesh>
       ))}
-
-      {/* Queue job */}
-      <group ref={jobRef} visible={false}>
-        <RoundedBox args={[0.3, 0.3, 0.3]} radius={0.06} smoothness={2}>
-          <meshStandardMaterial
-            color={palette.ok}
-            emissive={palette.ok}
-            emissiveIntensity={0.2}
-            roughness={0.35}
-            metalness={0.1}
-          />
-        </RoundedBox>
-      </group>
     </group>
   );
 }
@@ -294,8 +379,8 @@ export default function JourneyScene(props: JourneySceneProps) {
       }}
       gl={{ antialias: !light, alpha: true, powerPreference: 'high-performance' }}
     >
-      <ambientLight intensity={1.15} />
-      <directionalLight position={[4, 6, 8]} intensity={1.3} />
+      <ambientLight intensity={0.35} />
+      <directionalLight position={[4, 6, 8]} intensity={2.2} />
       <Journey {...props} />
     </Canvas>
   );
