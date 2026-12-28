@@ -30,6 +30,22 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Softens the 3D scene behind the text column on wide screens. */
+.scrim-column {
+  position: fixed;
+  inset-block: 0;
+  left: 50%;
+  z-index: 1;
+  width: 100%;
+  max-width: 840px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: rgb(243 246 250 / 0.62);
+  background: color-mix(in srgb, var(--color-bg) 62%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
 :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
