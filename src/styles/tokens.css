@@ -1,0 +1,50 @@
+@theme {
+  --color-bg: #f3f6fa;
+  --color-ink: #10233f;
+  --color-line: #1d4ed8;
+  --color-action: #c2410c;
+  --color-ok: #166534;
+  --color-bad: #b91c1c;
+  --color-card: #ffffff;
+  --color-edge: #d5deea;
+  --color-muted: #4a5b73;
+
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --focus-ring: #1d4ed8;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: #f3f6fa;
+  color: #10233f;
+  font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
