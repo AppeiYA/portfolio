@@ -10,9 +10,10 @@ export function Reveal({ children, className = '' }: { children: ReactNode; clas
     const el = ref.current;
     if (!el) return;
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || typeof IntersectionObserver === 'undefined') {
-      setShown(true);
+    const show = () => setShown(true);
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motionQuery.matches || typeof IntersectionObserver === 'undefined') {
+      show();
       return;
     }
 
@@ -20,7 +21,7 @@ export function Reveal({ children, className = '' }: { children: ReactNode; clas
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setShown(true);
+            show();
             observer.disconnect();
           }
         }
@@ -28,7 +29,20 @@ export function Reveal({ children, className = '' }: { children: ReactNode; clas
       { rootMargin: '0px 0px -10% 0px', threshold: 0.08 },
     );
     observer.observe(el);
-    return () => observer.disconnect();
+
+    // If the visitor turns reduced motion on later, show everything at once.
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        show();
+        observer.disconnect();
+      }
+    };
+    motionQuery.addEventListener('change', onChange);
+
+    return () => {
+      observer.disconnect();
+      motionQuery.removeEventListener('change', onChange);
+    };
   }, []);
 
   return (

@@ -1,5 +1,5 @@
 import { useMemo, useRef, type RefObject } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import {
   CatmullRomCurve3,
   Color,
@@ -19,10 +19,10 @@ export interface JourneySceneProps {
   light: boolean;
 }
 
-// One planet in the 3D path for each HTML stop, in the same order.
+// One stop in the 3D path for each HTML stop, in the same order:
+// client, gateway, service, queue, database.
 const STOP_U = [0.11, 0.31, 0.51, 0.71, 0.91];
-const PLANET_SIZES = [0.4, 0.3, 0.46, 0.32, 0.42];
-const RINGED = new Set([1, 3, 4]);
+const STOP_SCALES = [1.05, 1.05, 1, 1.1, 1];
 const QUEUE_INDEX = 3;
 const START_U = 0.02;
 const SPAN_U = 0.96;
@@ -30,13 +30,6 @@ const TRAIL_GAP = 0.022;
 const CAMERA_Z = 9;
 const STILL_CAMERA_Z = 13.5;
 const FOV = 38;
-
-// On wide screens, move the scene into the empty right margin beside the text.
-function sideShift(width: number, height: number, depth: number) {
-  if (width < 1024) return 0;
-  const halfWidth = Math.tan((FOV * Math.PI) / 360) * depth * (width / Math.max(height, 1));
-  return Math.max(0, Math.min(4, halfWidth - 1.6));
-}
 
 interface Palette {
   line: string;
@@ -144,6 +137,148 @@ function Stars({ light, reduced, palette }: { light: boolean; reduced: boolean; 
   );
 }
 
+// One shaded material for the solid parts of a stop. It turns white when lit.
+function Solid({ palette }: { palette: Palette }) {
+  return (
+    <meshStandardMaterial
+      color={palette.planet}
+      emissive={palette.ink}
+      emissiveIntensity={0}
+      roughness={0.6}
+      metalness={0.15}
+    />
+  );
+}
+
+// A stop shape made of simple solid parts: client, gateway, service, queue, database.
+function StopShape({ index, palette }: { index: number; palette: Palette }) {
+  if (index === 0) {
+    // Client: a screen with a person in front of it.
+    return (
+      <group>
+        <mesh position={[0.2, 0.12, 0]}>
+          <boxGeometry args={[0.95, 0.62, 0.08]} />
+          <Solid palette={palette} />
+        </mesh>
+        <mesh position={[0.2, 0.12, 0.045]}>
+          <planeGeometry args={[0.8, 0.47]} />
+          <meshBasicMaterial color={palette.line} transparent opacity={0.5} />
+        </mesh>
+        <mesh position={[0.2, -0.3, 0]}>
+          <boxGeometry args={[0.16, 0.22, 0.08]} />
+          <Solid palette={palette} />
+        </mesh>
+        <mesh position={[0.2, -0.44, 0]}>
+          <boxGeometry args={[0.52, 0.06, 0.26]} />
+          <Solid palette={palette} />
+        </mesh>
+        <mesh position={[-0.6, 0.22, 0.06]}>
+          <sphereGeometry args={[0.12, 16, 16]} />
+          <Solid palette={palette} />
+        </mesh>
+        <mesh position={[-0.6, -0.08, 0.06]} scale={[1.35, 1, 0.8]}>
+          <sphereGeometry args={[0.15, 16, 16]} />
+          <Solid palette={palette} />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (index === 1) {
+    // Gateway: an upright ring on a base, with a light in the middle.
+    return (
+      <group>
+        <mesh position={[0, 0.06, 0]}>
+          <torusGeometry args={[0.36, 0.07, 12, 40]} />
+          <Solid palette={palette} />
+        </mesh>
+        <mesh position={[0, 0.06, 0]}>
+          <sphereGeometry args={[0.11, 16, 16]} />
+          <meshBasicMaterial color={palette.line} />
+        </mesh>
+        <mesh position={[-0.28, -0.4, 0]}>
+          <boxGeometry args={[0.12, 0.22, 0.14]} />
+          <Solid palette={palette} />
+        </mesh>
+        <mesh position={[0.28, -0.4, 0]}>
+          <boxGeometry args={[0.12, 0.22, 0.14]} />
+          <Solid palette={palette} />
+        </mesh>
+        <mesh position={[0, -0.5, 0]}>
+          <boxGeometry args={[0.9, 0.07, 0.26]} />
+          <Solid palette={palette} />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (index === 2) {
+    // Service: a cube with small parts attached, like a service with endpoints.
+    return (
+      <group rotation={[0.18, 0.55, 0.05]}>
+        <mesh>
+          <boxGeometry args={[0.7, 0.7, 0.7]} />
+          <Solid palette={palette} />
+        </mesh>
+        <mesh position={[0, 0.52, 0]}>
+          <boxGeometry args={[0.24, 0.24, 0.24]} />
+          <Solid palette={palette} />
+        </mesh>
+        <mesh position={[0.52, 0, 0]}>
+          <boxGeometry args={[0.24, 0.24, 0.24]} />
+          <Solid palette={palette} />
+        </mesh>
+        <mesh position={[0, -0.52, 0]}>
+          <boxGeometry args={[0.24, 0.24, 0.24]} />
+          <Solid palette={palette} />
+        </mesh>
+        <mesh position={[0, 0, 0.52]}>
+          <boxGeometry args={[0.2, 0.2, 0.2]} />
+          <Solid palette={palette} />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (index === 3) {
+    // Queue: a line of waiting jobs.
+    return (
+      <group>
+        {[-0.4, 0, 0.4].map((x, i) => (
+          <mesh key={x} position={[x, 0, 0.16 - i * 0.16]}>
+            <boxGeometry args={[0.32, 0.32, 0.32]} />
+            <Solid palette={palette} />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+
+  // Database: stacked records.
+  return (
+    <group>
+      {[-0.3, 0, 0.3].map((y) => (
+        <mesh key={y} position={[0, y, 0]}>
+          <cylinderGeometry args={[0.42, 0.42, 0.26, 28]} />
+          <Solid palette={palette} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+// Set the solid parts of a stop to their lit or dim colour.
+function applyLit(group: Group, lit: boolean, palette: Palette) {
+  group.traverse((child) => {
+    const mesh = child as Mesh;
+    if (!mesh.isMesh) return;
+    const material = mesh.material as MeshStandardMaterial;
+    if (!material.isMeshStandardMaterial) return;
+    material.color.set(lit ? palette.ink : palette.planet);
+    material.emissiveIntensity = lit ? 0.4 : 0;
+  });
+}
+
 function Journey({ progressRef, reduced, light }: JourneySceneProps) {
   const palette = useMemo(readPalette, []);
   const { main, stops } = useMemo(buildCurves, []);
@@ -153,11 +288,8 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
   const litTubeRef = useRef<Mesh>(null);
   const trailRefs = useRef<(Mesh | null)[]>([]);
   const stopRefs = useRef<(Group | null)[]>([]);
-  const stopMatRefs = useRef<(MeshStandardMaterial | null)[]>([]);
   const litFlags = useRef<boolean[]>(STOP_U.map(() => false));
   const uRef = useRef(reduced ? 1 : START_U);
-  const { size } = useThree();
-  const shift = sideShift(size.width, size.height, reduced ? STILL_CAMERA_Z : CAMERA_Z);
   const point = useMemo(() => new Vector3(), []);
   const lookTarget = useMemo(() => new Vector3(), []);
   const trailCount = light ? 2 : 4;
@@ -169,7 +301,7 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
     uRef.current = u;
     const elapsed = reduced ? 0 : state.clock.elapsedTime;
 
-    // The light rides the main path from planet to planet.
+    // The light rides the main path from stop to stop.
     main.getPointAt(u, point);
     if (packetRef.current) {
       packetRef.current.position.copy(point);
@@ -200,30 +332,28 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
       geometry.setDrawRange(0, Math.ceil(triangles * u) * 6);
     }
 
-    // Each planet lights up when the light reaches it.
+    // Each stop lights up when the light reaches it.
     for (let index = 0; index < STOP_U.length; index += 1) {
       const lit = u >= STOP_U[index];
-      const material = stopMatRefs.current[index];
       const group = stopRefs.current[index];
-      if (material && litFlags.current[index] !== lit) {
+      if (group && litFlags.current[index] !== lit) {
         litFlags.current[index] = lit;
-        material.color.set(lit ? palette.ink : palette.planet);
-        material.emissiveIntensity = lit ? 0.35 : 0;
+        applyLit(group, lit, palette);
       }
       if (group) {
-        const pulse = reduced ? 0 : Math.sin(elapsed * 2.2 + index) * 0.05;
-        const target = lit ? 1.1 + pulse : 0.9;
+        const pulse = reduced ? 0 : Math.sin(elapsed * 2.2 + index) * 0.04;
+        const target = STOP_SCALES[index] * (lit ? 1.12 + pulse : 1);
         group.scale.setScalar(reduced ? target : MathUtils.damp(group.scale.x, target, 5, dt));
       }
     }
 
-    // At the queue planet, a moon leaves the path, loops, and comes back.
+    // At the queue stop, a job leaves the path, loops, and comes back.
     const queueLit = u >= STOP_U[QUEUE_INDEX];
     if (moonRef.current) {
       moonRef.current.visible = queueLit;
       if (queueLit) {
         const angle = reduced ? 0.9 : elapsed * 0.9;
-        moonRef.current.position.set(Math.cos(angle) * 1.15, Math.sin(angle) * 1.15, 0);
+        moonRef.current.position.set(Math.cos(angle) * 1.05, Math.sin(angle) * 1.05, 0);
       }
     }
     if (moonMatRef.current) {
@@ -232,7 +362,6 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
 
     // Normal mode: the camera travels with the light. Reduced motion: still shot.
     const camera = state.camera as PerspectiveCamera;
-    // The camera stays on the centre line so the shifted scene sits in the right margin.
     if (reduced) {
       camera.position.set(0, 0, STILL_CAMERA_Z);
       lookTarget.set(0, 0, 0);
@@ -248,7 +377,7 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
   });
 
   return (
-    <group position={[shift, 0, 0]} rotation={[0.05, 0.2, 0.02]}>
+    <group rotation={[0.05, 0.2, 0.02]}>
       <Stars light={light} reduced={reduced} palette={palette} />
 
       {/* Full path, dim until the light passes */}
@@ -269,41 +398,18 @@ function Journey({ progressRef, reduced, light }: JourneySceneProps) {
               stopRefs.current[index] = node;
             }}
           >
-            <mesh>
-              <sphereGeometry args={[PLANET_SIZES[index], light ? 16 : 28, light ? 16 : 28]} />
-              <meshStandardMaterial
-                ref={(material) => {
-                  stopMatRefs.current[index] = material;
-                }}
-                color={palette.planet}
-                emissive={palette.ink}
-                emissiveIntensity={0}
-                roughness={0.85}
-                metalness={0}
-              />
-            </mesh>
-            {RINGED.has(index) && (
-              <mesh rotation={[Math.PI / 2.5, 0.35, 0.25]}>
-                <torusGeometry args={[PLANET_SIZES[index] * 1.75, 0.012, 6, 48]} />
-                <meshBasicMaterial
-                  color={palette.line}
-                  transparent
-                  opacity={0.45}
-                  depthWrite={false}
-                />
-              </mesh>
-            )}
+            <StopShape index={index} palette={palette} />
           </group>
         </group>
       ))}
 
-      {/* Queue planet: a moon orbits it, then returns to the path */}
+      {/* Queue stop: a job orbits the queue and returns to the path */}
       <group
         position={[stops[QUEUE_INDEX].x, stops[QUEUE_INDEX].y, stops[QUEUE_INDEX].z]}
         rotation={[1.15, 0.2, 0]}
       >
         <mesh>
-          <torusGeometry args={[1.15, 0.008, 6, 64]} />
+          <torusGeometry args={[1.05, 0.008, 6, 64]} />
           <meshBasicMaterial color={palette.line} transparent opacity={0.25} depthWrite={false} />
         </mesh>
         <mesh ref={moonRef} visible={false}>
