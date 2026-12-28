@@ -1,13 +1,23 @@
-export interface SkillGroup {
+export interface Technology {
+  name: string;
+  /** Logo file under /public/logos, taken from Devicon. */
+  logo?: string;
+  /** True for dark logos that need a light tile behind them on navy. */
+  lightTile?: boolean;
+  /** Short text for a technology with no official logo. */
+  badge?: string;
+}
+
+export interface TechGroup {
   label: string;
-  items: string[];
+  items: Technology[];
 }
 
 export interface ProjectItem {
   name: string;
   type: string;
   summary: string;
-  /** Path under /public, for example "/projects/sage.svg". */
+  /** Supplied screenshot under /public. Cards without one show a compact text card. */
   image?: string;
   /** Short description of the picture for screen readers. */
   imageAlt?: string;
@@ -25,9 +35,22 @@ export interface ExperienceItem {
   link?: { url: string; label: string };
 }
 
-export interface QueueCase {
+export interface AvaRow {
+  from: string;
+  to: string;
+}
+
+export interface AvaCase {
   title: string;
-  rows: { problem: string; fix: string }[];
+  before: AvaRow[];
+  after: AvaRow[];
+}
+
+const base = import.meta.env.BASE_URL || '/';
+
+/** Build a path to a file in /public that also works under a sub-path. */
+export function asset(path: string) {
+  return `${base}${path.replace(/^\/+/, '')}`;
 }
 
 export const contact = {
@@ -45,23 +68,80 @@ export const hero = {
   badge: 'Open to backend and full-stack roles',
 };
 
-export const client = {
-  text: 'Computer Science student at the University of Ibadan. I build the backend first, then the screens that use it.',
+export const about = {
+  summary:
+    "I'm a software engineer and Computer Science student at the University of Ibadan. I work mostly on backends in Go, and also build full-stack features with TypeScript and React.",
+  stack:
+    'On the backend I work with Go and Node.js, and on the front with React, Next.js and TypeScript. I also use PostgreSQL, Redis, MongoDB, Docker and AWS.',
 };
 
-export const skillGroups: SkillGroup[] = [
+export const techGroups: TechGroup[] = [
   {
-    label: 'Backend',
-    items: ['Go', 'Node.js', 'REST & GraphQL'],
+    label: 'Languages',
+    items: [
+      { name: 'Go', logo: 'go.svg', lightTile: true },
+      { name: 'TypeScript', logo: 'typescript.svg' },
+      { name: 'JavaScript', logo: 'javascript.svg' },
+      { name: 'Python', logo: 'python.svg' },
+      { name: 'Java', logo: 'java.svg' },
+    ],
   },
   {
     label: 'Frontend',
-    items: ['React', 'TypeScript', 'Next.js', 'Tailwind CSS', 'Redux', 'HTML5 & CSS3'],
+    items: [
+      { name: 'React', logo: 'react.svg' },
+      { name: 'Next.js', logo: 'nextjs.svg', lightTile: true },
+      { name: 'Tailwind CSS', logo: 'tailwindcss.svg' },
+      { name: 'HTML5', logo: 'html5.svg' },
+      { name: 'CSS3', logo: 'css3.svg' },
+    ],
   },
   {
-    label: 'Data and tools',
-    items: ['PostgreSQL', 'Redis', 'Docker', 'Git'],
+    label: 'Backend',
+    items: [
+      { name: 'Node.js', logo: 'nodejs.svg' },
+      { name: 'NestJS', logo: 'nestjs.svg' },
+      { name: 'Express', logo: 'express.svg', lightTile: true },
+      { name: 'Gin', badge: 'Gin' },
+      { name: 'Fiber', logo: 'fiber.svg', lightTile: true },
+      { name: 'Spring Boot', logo: 'spring.svg', lightTile: true },
+    ],
   },
+  {
+    label: 'Data and messaging',
+    items: [
+      { name: 'PostgreSQL', logo: 'postgresql.svg' },
+      { name: 'MySQL', logo: 'mysql.svg' },
+      { name: 'MongoDB', logo: 'mongodb.svg' },
+      { name: 'Redis', logo: 'redis.svg' },
+      { name: 'Asynq', badge: 'Asynq' },
+    ],
+  },
+  {
+    label: 'Cloud and tools',
+    items: [
+      { name: 'AWS', logo: 'aws.svg', lightTile: true },
+      { name: 'Docker', logo: 'docker.svg', lightTile: true },
+      { name: 'Nginx', logo: 'nginx.svg' },
+      { name: 'Git', logo: 'git.svg' },
+      { name: 'GitHub', logo: 'github.svg', lightTile: true },
+      { name: 'GitHub Actions', logo: 'github-actions.svg' },
+      { name: 'OpenTelemetry', logo: 'opentelemetry.svg' },
+    ],
+  },
+];
+
+// The main logos come first in the About me row. The rest follow in group order.
+const MAIN_TECH = ['Go', 'TypeScript', 'React', 'Node.js', 'PostgreSQL', 'AWS'];
+
+const allTech = techGroups.flatMap((group) => group.items);
+const techByName = new Map(allTech.map((item) => [item.name, item] as const));
+
+export const aboutTech: Technology[] = [
+  ...MAIN_TECH.map((name) => techByName.get(name)).filter(
+    (item): item is Technology => item !== undefined,
+  ),
+  ...allTech.filter((item) => !MAIN_TECH.includes(item.name)),
 ];
 
 export const projects: ProjectItem[] = [
@@ -70,8 +150,6 @@ export const projects: ProjectItem[] = [
     type: 'Full-stack · AI · Live',
     summary:
       'Team project. I worked on AVA AI response engineering. I fixed bugs in AI calls with clients and in the callback feature. I also worked on AVA chatbot rendering.',
-    image: '/projects/24hr-truck.svg',
-    imageAlt: 'Cover image for 24HR Truck Services',
     liveUrl: 'https://www.24hrtruckfix.com/',
     liveLabel: '24hrtruckfix.com',
   },
@@ -80,8 +158,6 @@ export const projects: ProjectItem[] = [
     type: 'Backend · Live',
     summary:
       'I worked as a junior backend engineer at BethelLabs. I fixed wallet creation bugs and helped fix a bug in search by code and location. I also worked with escrows.',
-    image: '/projects/rayonner.svg',
-    imageAlt: 'Cover image for Rayonner Travels',
     liveUrl: 'https://rayonnertravels.com/',
     liveLabel: 'rayonnertravels.com',
   },
@@ -89,47 +165,49 @@ export const projects: ProjectItem[] = [
     name: 'SAGE',
     type: 'Backend · Go · Security (SIEM)',
     summary: 'An event-driven SIEM security platform built in Go, under NDA.',
-    image: '/projects/sage.svg',
-    imageAlt: 'Cover image for SAGE',
   },
   {
     name: 'Attendance system',
     type: 'Backend · System design · In progress',
     summary: 'Go, PostgreSQL and tenant isolation. A system design case study.',
-    image: '/projects/attendance.svg',
-    imageAlt: 'Cover image for the attendance system',
     repoUrl: 'https://github.com/AppeiYA/attendance-system',
   },
   {
     name: 'premark',
-    type: 'Financial tool · TypeScript · React',
+    type: 'Backend · Go · Hackathon',
     summary:
-      'Automated token tracking tool that executes actions when trading below market price, featuring responsive charts.',
-    image: '/projects/premark.svg',
-    imageAlt: 'Cover image for premark',
+      'A rule-based smart buyer for PreStocks tokens. It signals when a token trades far enough below its mark price and passes safety checks.',
     repoUrl: 'https://github.com/AppeiYA/premark',
   },
   {
     name: 'x-parity',
     type: 'Developer tool · Go · CLI',
     summary:
-      'Command-line utility designed for diagnosing and troubleshooting development and deployment environments.',
-    image: '/projects/x-parity.svg',
-    imageAlt: 'Cover image for x-parity',
+      'A Go command-line tool that captures environment details and compares them to find differences between machines.',
     repoUrl: 'https://github.com/AppeiYA/x-parity',
   },
 ];
 
-export const queueCase: QueueCase = {
+export const avaCase: AvaCase = {
   title: 'AVA: a job instead of a held request',
-  rows: [
+  before: [
     {
-      problem: 'A query the AI was not allowed to handle returned a template reply users could not understand.',
-      fix: 'Errors are clearly defined.',
+      from: 'Query the AI was not allowed to handle',
+      to: 'Template reply users could not understand',
     },
     {
-      problem: 'Requests timed out waiting for the AI response.',
-      fix: 'A job is created instead of holding the request open.',
+      from: 'Request waits for the AI response',
+      to: 'Timeout',
+    },
+  ],
+  after: [
+    {
+      from: 'Query the AI was not allowed to handle',
+      to: 'Errors are clearly defined',
+    },
+    {
+      from: 'Request',
+      to: 'A job is created instead of holding the request open',
     },
   ],
 };

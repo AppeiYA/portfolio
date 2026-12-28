@@ -9,7 +9,7 @@
   --color-planet: #3f5488;
   --color-card: #0b1a33;
   --color-edge: #1e3355;
-  --color-muted: #9fb2d0;
+  --color-muted: #b6c7e2;
 
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
@@ -43,6 +43,73 @@ body {
     radial-gradient(52rem 40rem at 80% 78%, rgb(255 138 92 / 0.16), transparent 62%),
     radial-gradient(40rem 30rem at 10% 100%, rgb(74 155 232 / 0.18), transparent 60%),
     linear-gradient(180deg, #081428 0%, #0a1830 55%, #081428 100%);
+}
+
+/* Keep section headings readable when the 3D scene passes behind them. */
+h2 {
+  text-shadow:
+    0 1px 2px rgb(8 20 40 / 0.75),
+    0 0 20px rgb(8 20 40 / 0.7);
+}
+
+/* Desktop: the journey line runs down the centre of the page. */
+@media (min-width: 1024px) {
+  .journey::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    transform: translateX(-50%);
+    background: linear-gradient(
+      180deg,
+      var(--color-line) 0%,
+      rgb(111 184 255 / 0.6) 82%,
+      rgb(111 184 255 / 0) 100%
+    );
+  }
+}
+
+/* Technology logo row in About me: slow seamless loop. */
+.logo-marquee {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+
+.logo-track {
+  display: flex;
+  width: max-content;
+  animation: logo-scroll 38s linear infinite;
+}
+
+.logo-block:hover .logo-track,
+.logo-block:focus-within .logo-track,
+.logo-block[data-paused="true"] .logo-track {
+  animation-play-state: paused;
+}
+
+@keyframes logo-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Sections fade and float up when they scroll into view. */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.7s ease-out,
+    transform 0.7s cubic-bezier(0.22, 0.68, 0.36, 1);
+}
+
+.reveal[data-shown='true'] {
+  opacity: 1;
+  transform: none;
 }
 
 :focus-visible {

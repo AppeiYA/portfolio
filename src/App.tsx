@@ -1,15 +1,19 @@
-import type { ReactNode } from 'react';
+import { useState } from 'react';
 import {
-  client,
+  about,
+  asset,
+  avaCase,
   contact,
   experience,
   hero,
   projects,
-  queueCase,
-  skillGroups,
+  type ProjectItem as Project,
 } from './content/portfolio';
+import { AvaDiagram } from './ui/AvaDiagram';
 import { Journey3D } from './ui/Journey3D';
-import { Stop } from './ui/Stop';
+import { TechGrid, TechMarquee } from './ui/Logos';
+import { Reveal } from './ui/Reveal';
+import { Stop, StopConnector, StopNode, type StopSide } from './ui/Stop';
 import { GithubIcon, MailIcon, SocialLinks } from './ui/SocialLinks';
 
 const cardClass = 'rounded-2xl border border-edge bg-card p-5';
@@ -25,28 +29,40 @@ function LinkIcon() {
   );
 }
 
-function ArrowRightIcon() {
+// Round photo above the name. Shows the initials until public/profile.jpg is there.
+function ProfilePhoto() {
+  const [failed, setFailed] = useState(false);
+  const ring =
+    'relative flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-2 border-line/70 bg-card shadow-[0_0_44px_-10px_rgb(111_184_255/0.7)] sm:h-36 sm:w-36';
+
+  if (failed) {
+    return (
+      <div role="img" aria-label="Peterpaul Emmanuel Akintoye" className={ring}>
+        <span aria-hidden="true" className="font-display text-3xl font-bold tracking-wide text-ink">
+          PE
+        </span>
+      </div>
+    );
+  }
+
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-4 w-4">
-      <path d="M5 12h14" />
-      <path d="m13 6 6 6-6 6" />
-    </svg>
+    <div className={ring}>
+      <img
+        src={asset('profile.jpg')}
+        alt="Portrait of Peterpaul Emmanuel Akintoye"
+        decoding="async"
+        className="h-full w-full object-cover"
+        onError={() => setFailed(true)}
+      />
+    </div>
   );
 }
 
-function Chip({ children }: { children: ReactNode }) {
+function ProjectCard({ project }: { project: Project }) {
   return (
-    <li className="inline-flex items-center rounded-lg border border-edge bg-card px-3 py-1.5 text-sm font-medium text-ink">
-      {children}
-    </li>
-  );
-}
-
-function ProjectCard({ project }: { project: (typeof projects)[number] }) {
-  return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-edge bg-card">
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-edge bg-card p-4 transition-colors hover:border-line/50 sm:p-5">
       {project.image && (
-        <div className="aspect-[16/10] w-full border-b border-edge bg-bg">
+        <div className="mb-4 aspect-[16/10] w-full overflow-hidden rounded-xl border border-edge bg-bg">
           <img
             src={project.image}
             alt={project.imageAlt ?? project.name}
@@ -56,12 +72,11 @@ function ProjectCard({ project }: { project: (typeof projects)[number] }) {
           />
         </div>
       )}
-      <div className="flex flex-1 flex-col p-5">
       <h3 className="font-display text-lg font-bold tracking-tight text-ink">{project.name}</h3>
-      <p className="mt-0.5 text-xs font-medium uppercase tracking-[0.08em] text-muted">
+      <p className="mt-1 text-sm font-medium uppercase tracking-[0.08em] text-muted">
         {project.type}
       </p>
-      <p className="mt-2.5 flex-1 text-[15px] leading-relaxed text-muted">{project.summary}</p>
+      <p className="mt-2.5 flex-1 text-base leading-relaxed text-muted">{project.summary}</p>
       {(project.repoUrl || project.liveUrl) && (
         <ul className="mt-4 flex flex-wrap gap-2">
           {project.repoUrl && (
@@ -93,8 +108,24 @@ function ProjectCard({ project }: { project: (typeof projects)[number] }) {
           )}
         </ul>
       )}
-      </div>
     </article>
+  );
+}
+
+// One project card on the desktop journey line. Cards alternate left and right.
+function ProjectRow({ project, index }: { project: Project; index: number }) {
+  const side: StopSide = index % 2 === 0 ? 'right' : 'left';
+  return (
+    <li
+      key={project.name}
+      className="relative lg:grid lg:grid-cols-2 lg:gap-x-20 lg:pb-10 lg:last:pb-0"
+    >
+      <StopNode className="hidden lg:block lg:top-7" />
+      <StopConnector side={side} className="lg:top-[27px]" />
+      <Reveal className={side === 'left' ? 'lg:col-start-1' : 'lg:col-start-2'}>
+        <ProjectCard project={project} />
+      </Reveal>
+    </li>
   );
 }
 
@@ -103,7 +134,7 @@ export default function App() {
     <div className="relative isolate min-h-screen bg-bg font-body text-ink">
       <div aria-hidden="true" className="space-bg pointer-events-none fixed inset-0 z-0" />
       <Journey3D />
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1] bg-bg/55 lg:hidden" />
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1] bg-bg/55 lg:bg-bg/45" />
       <a
         href="#client"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:font-medium"
@@ -111,7 +142,7 @@ export default function App() {
         Skip to content
       </a>
 
-      <div className="relative z-10 mx-auto w-full max-w-[680px] px-5 pb-12 sm:px-8">
+      <div className="relative z-10 mx-auto w-full max-w-[680px] px-5 pb-12 sm:px-8 lg:max-w-6xl lg:px-10">
         <header className="flex items-center justify-between gap-3 pt-5">
           <a
             href="#top"
@@ -120,73 +151,61 @@ export default function App() {
           >
             PE
           </a>
-          <p className="inline-flex items-center gap-2 rounded-full border border-edge bg-card px-3.5 py-1.5 text-xs font-medium text-ok sm:text-sm">
+          <p className="inline-flex items-center gap-2 rounded-full border border-edge bg-card px-3.5 py-1.5 text-sm font-medium text-ok">
             <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-ok" />
             {hero.badge}
           </p>
         </header>
 
         <main id="top">
-          <section className="pt-10">
-            <h1 className="bg-linear-to-r from-ink via-ink to-line bg-clip-text pb-1 font-display text-[2.5rem] font-bold leading-[1.05] tracking-tight text-transparent sm:text-5xl">
-              {hero.name}
-            </h1>
-            <p className="mt-3 text-xl text-muted sm:text-2xl">{hero.role}</p>
-            <p className="mt-4 max-w-lg text-base leading-relaxed text-muted">{hero.line}</p>
+          <section className="flex flex-col items-center pt-10 text-center">
+            <Reveal className="flex w-full flex-col items-center">
+              <ProfilePhoto />
+              <h1 className="mt-5 max-w-3xl text-balance bg-linear-to-r from-ink via-ink to-line bg-clip-text pb-1 font-display text-[2.5rem] font-bold leading-[1.05] tracking-tight text-transparent sm:text-5xl lg:text-6xl">
+                {hero.name}
+              </h1>
+              <p className="mt-3 text-xl text-muted sm:text-2xl">{hero.role}</p>
+              <p className="mt-4 max-w-lg text-base leading-relaxed text-muted">{hero.line}</p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a
-                href={contact.mailto}
-                className={actionClass}
-              >
-                <MailIcon />
-                Send request
-              </a>
-            </div>
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                <a href={contact.mailto} className={actionClass}>
+                  <MailIcon />
+                  Send request
+                </a>
+              </div>
 
-            <div className="mt-6">
-              <SocialLinks />
-            </div>
+              <div className="mt-6">
+                <SocialLinks />
+              </div>
+            </Reveal>
           </section>
 
-          <ol className="ml-[9px] mt-12 border-l-2 border-line">
-            <Stop id="client" number="01" name="Client" heading="Who is calling">
-              <p className="max-w-lg text-[15px] leading-relaxed text-muted sm:text-base">
-                {client.text}
-              </p>
-              <ul className="mt-4 flex flex-wrap gap-2 text-sm">
-                <Chip>University of Ibadan</Chip>
-                <Chip>Computer Science</Chip>
-                <Chip>Backend &amp; Full-stack</Chip>
-              </ul>
+          {/* The journey line starts below the hero. Centred on desktop, left on phones. */}
+          <div
+            aria-hidden="true"
+            className="ml-[9px] mt-2 h-10 w-0.5 bg-linear-to-b from-line/0 to-line lg:mx-auto lg:h-16"
+          />
+
+          <ol className="journey relative ml-[9px] border-l-2 border-line lg:ml-0 lg:border-l-0">
+            <Stop id="client" number="01" name="Client" heading="About me" side="left">
+              <p className="text-base leading-relaxed text-muted">{about.summary}</p>
+              <p className="mt-4 text-base leading-relaxed text-muted">{about.stack}</p>
+              <TechMarquee />
             </Stop>
 
-            <Stop id="gateway" number="02" name="API gateway" heading="What I work with">
-              <div className="space-y-5">
-                {skillGroups.map((group) => (
-                  <div key={group.label}>
-                    <h3 className="font-display text-sm font-semibold text-ink">
-                      {group.label}
-                    </h3>
-                    <ul className="mt-2.5 flex flex-wrap gap-2">
-                      {group.items.map((item) => (
-                        <Chip key={item}>{item}</Chip>
-                      ))}
-                    </ul>
-                  </div>
+            <Stop id="gateway" number="02" name="API gateway" heading="What I work with" side="right">
+              <TechGrid />
+            </Stop>
+
+            <Stop id="services" number="03" name="Service layer" heading="What I've built" side="left" wide>
+              <ol className="grid gap-4 lg:gap-0">
+                {projects.map((project, index) => (
+                  <ProjectRow key={project.name} project={project} index={index} />
                 ))}
-              </div>
+              </ol>
             </Stop>
 
-            <Stop id="services" number="03" name="Service layer" heading="What I've built">
-              <div className="grid gap-4">
-                {projects.map((project) => (
-                  <ProjectCard key={project.name} project={project} />
-                ))}
-              </div>
-            </Stop>
-
-            <Stop id="queue" number="04" name="Queue &amp; workers" heading="Work that happens later">
+            <Stop id="queue" number="04" name="Queue &amp; workers" heading="Work that happens later" side="right">
               <article className={cardClass}>
                 <div className="flex items-start gap-3">
                   <span
@@ -201,36 +220,20 @@ export default function App() {
                     </svg>
                   </span>
                   <div>
-                    <p className="text-xs font-medium uppercase tracking-[0.08em] text-muted">
+                    <p className="text-sm font-medium uppercase tracking-[0.08em] text-muted">
                       AVA case study
                     </p>
                     <h3 className="mt-0.5 font-display text-lg font-bold tracking-tight text-ink">
-                      {queueCase.title}
+                      {avaCase.title}
                     </h3>
                   </div>
                 </div>
 
-                <ul className="mt-4 space-y-3">
-                  {queueCase.rows.map((row) => (
-                    <li key={row.problem} className="rounded-xl border border-edge bg-bg p-4">
-                      <p className="text-[15px] leading-relaxed text-ink">
-                        <span className="font-semibold">Problem: </span>
-                        {row.problem}
-                      </p>
-                      <p className="mt-1.5 flex items-start gap-1.5 text-[15px] leading-relaxed text-ok">
-                        <ArrowRightIcon />
-                        <span>
-                          <span className="font-semibold">Fix: </span>
-                          {row.fix}
-                        </span>
-                      </p>
-                    </li>
-                  ))}
-                </ul>
+                <AvaDiagram />
               </article>
             </Stop>
 
-            <Stop id="database" number="05" name="Database" heading="Stored records (Experience)">
+            <Stop id="database" number="05" name="Database" heading="Stored records (Experience)" side="left">
               <ol className="space-y-3">
                 {experience.map((job) => (
                   <li key={job.company} className="rounded-2xl border border-edge bg-card p-4 sm:p-5">
@@ -246,9 +249,9 @@ export default function App() {
                           <h3 className="font-display text-base font-bold tracking-tight text-ink sm:text-lg">
                             {job.company}
                           </h3>
-                          <p className="text-xs text-muted sm:text-sm">{job.period}</p>
+                          <p className="text-sm text-muted">{job.period}</p>
                         </div>
-                        <p className="mt-0.5 text-sm text-muted">
+                        <p className="mt-0.5 text-[15px] text-muted">
                           {job.role}
                           {job.note ? ` · ${job.note}` : ''}
                         </p>
@@ -272,44 +275,43 @@ export default function App() {
           </ol>
 
           <section id="response" className="mt-14 scroll-mt-6">
-            <div className={`${cardClass} bg-linear-to-b from-card to-bg text-center sm:p-8`}>
-              <p className="inline-flex items-center gap-2 rounded-full border border-ok/30 bg-ok/10 px-3 py-1 font-mono text-xs font-semibold text-ok">
-                200 OK
-              </p>
-              <h2 className="mt-4 font-display text-2xl font-bold leading-tight tracking-tight text-ink sm:text-3xl">
-                Let&apos;s build something together.
-              </h2>
-              <p className="mx-auto mt-2 max-w-md text-[15px] leading-relaxed text-muted">
-                Open to backend and full-stack roles. Send a request and I will reply by email.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <a
-                  href={contact.mailto}
-                  className={actionClass}
-                >
-                  <MailIcon />
-                  Send request
-                </a>
-                <a
-                  href={contact.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-edge px-5 py-3 font-display text-sm font-semibold text-ink transition-colors hover:border-line hover:text-line"
-                >
-                  <GithubIcon />
-                  GitHub
-                </a>
+            <Reveal>
+              <div className={`${cardClass} bg-linear-to-b from-card to-bg text-center sm:p-8`}>
+                <p className="inline-flex items-center gap-2 rounded-full border border-ok/30 bg-ok/10 px-3 py-1 font-mono text-xs font-semibold text-ok">
+                  200 OK
+                </p>
+                <h2 className="mt-4 font-display text-2xl font-bold leading-tight tracking-tight text-ink sm:text-3xl">
+                  Let&apos;s build something together.
+                </h2>
+                <p className="mx-auto mt-2 max-w-md text-base leading-relaxed text-muted">
+                  Open to backend and full-stack roles. Send a request and I will reply by email.
+                </p>
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <a href={contact.mailto} className={actionClass}>
+                    <MailIcon />
+                    Send request
+                  </a>
+                  <a
+                    href={contact.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-edge px-5 py-3 font-display text-sm font-semibold text-ink transition-colors hover:border-line hover:text-line"
+                  >
+                    <GithubIcon />
+                    GitHub
+                  </a>
+                </div>
+                <p className="mt-5 text-sm break-words text-muted">
+                  <a href={contact.mailto} className="underline decoration-muted/40 underline-offset-4 hover:text-line">
+                    {contact.email}
+                  </a>
+                </p>
               </div>
-              <p className="mt-5 text-sm break-words text-muted">
-                <a href={contact.mailto} className="underline decoration-muted/40 underline-offset-4 hover:text-line">
-                  {contact.email}
-                </a>
-              </p>
-            </div>
+            </Reveal>
           </section>
         </main>
 
-        <footer className="pt-10 text-center text-xs text-muted">
+        <footer className="pt-10 text-center text-sm text-muted">
           Peterpaul Emmanuel Akintoye © {new Date().getFullYear()}
         </footer>
       </div>
