@@ -7,6 +7,10 @@ export interface ProjectItem {
   name: string;
   type: string;
   summary: string;
+  /** Path under /public, for example "/projects/sage.svg". */
+  image?: string;
+  /** Short description of the picture for screen readers. */
+  imageAlt?: string;
   liveUrl?: string;
   liveLabel?: string;
   repoUrl?: string;
@@ -66,6 +70,8 @@ export const projects: ProjectItem[] = [
     type: 'Full-stack · AI · Live',
     summary:
       'Team project. I worked on AVA AI response engineering. I fixed bugs in AI calls with clients and in the callback feature. I also worked on AVA chatbot rendering.',
+    image: '/projects/24hr-truck.svg',
+    imageAlt: 'Cover image for 24HR Truck Services',
     liveUrl: 'https://www.24hrtruckfix.com/',
     liveLabel: '24hrtruckfix.com',
   },
@@ -74,6 +80,8 @@ export const projects: ProjectItem[] = [
     type: 'Backend · Live',
     summary:
       'I worked as a junior backend engineer at BethelLabs. I fixed wallet creation bugs and helped fix a bug in search by code and location. I also worked with escrows.',
+    image: '/projects/rayonner.svg',
+    imageAlt: 'Cover image for Rayonner Travels',
     liveUrl: 'https://rayonnertravels.com/',
     liveLabel: 'rayonnertravels.com',
   },
@@ -81,11 +89,15 @@ export const projects: ProjectItem[] = [
     name: 'SAGE',
     type: 'Backend · Go · Security (SIEM)',
     summary: 'An event-driven SIEM security platform built in Go, under NDA.',
+    image: '/projects/sage.svg',
+    imageAlt: 'Cover image for SAGE',
   },
   {
     name: 'Attendance system',
     type: 'Backend · System design · In progress',
     summary: 'Go, PostgreSQL and tenant isolation. A system design case study.',
+    image: '/projects/attendance.svg',
+    imageAlt: 'Cover image for the attendance system',
     repoUrl: 'https://github.com/AppeiYA/attendance-system',
   },
   {
@@ -93,6 +105,8 @@ export const projects: ProjectItem[] = [
     type: 'Financial tool · TypeScript · React',
     summary:
       'Automated token tracking tool that executes actions when trading below market price, featuring responsive charts.',
+    image: '/projects/premark.svg',
+    imageAlt: 'Cover image for premark',
     repoUrl: 'https://github.com/AppeiYA/premark',
   },
   {
@@ -100,6 +114,8 @@ export const projects: ProjectItem[] = [
     type: 'Developer tool · Go · CLI',
     summary:
       'Command-line utility designed for diagnosing and troubleshooting development and deployment environments.',
+    image: '/projects/x-parity.svg',
+    imageAlt: 'Cover image for x-parity',
     repoUrl: 'https://github.com/AppeiYA/x-parity',
   },
 ];

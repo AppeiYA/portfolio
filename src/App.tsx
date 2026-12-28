@@ -8,10 +8,13 @@ import {
   queueCase,
   skillGroups,
 } from './content/portfolio';
+import { Journey3D } from './ui/Journey3D';
 import { Stop } from './ui/Stop';
 import { GithubIcon, MailIcon, SocialLinks } from './ui/SocialLinks';
 
 const cardClass = 'rounded-2xl border border-edge bg-card p-5';
+const actionClass =
+  'inline-flex items-center gap-2 rounded-xl bg-linear-to-br from-action to-[#2f7fd6] px-5 py-3 font-display text-sm font-semibold text-bg shadow-[0_0_28px_-6px_rgb(74_155_232/0.7)] transition-[filter] hover:brightness-110';
 
 function LinkIcon() {
   return (
@@ -41,7 +44,19 @@ function Chip({ children }: { children: ReactNode }) {
 
 function ProjectCard({ project }: { project: (typeof projects)[number] }) {
   return (
-    <article className="flex h-full flex-col rounded-2xl border border-edge bg-card p-5">
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-edge bg-card">
+      {project.image && (
+        <div className="aspect-[16/10] w-full border-b border-edge bg-bg">
+          <img
+            src={project.image}
+            alt={project.imageAlt ?? project.name}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
+        </div>
+      )}
+      <div className="flex flex-1 flex-col p-5">
       <h3 className="font-display text-lg font-bold tracking-tight text-ink">{project.name}</h3>
       <p className="mt-0.5 text-xs font-medium uppercase tracking-[0.08em] text-muted">
         {project.type}
@@ -78,13 +93,17 @@ function ProjectCard({ project }: { project: (typeof projects)[number] }) {
           )}
         </ul>
       )}
+      </div>
     </article>
   );
 }
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-bg font-body text-ink">
+    <div className="relative isolate min-h-screen bg-bg font-body text-ink">
+      <div aria-hidden="true" className="space-bg pointer-events-none fixed inset-0 z-0" />
+      <Journey3D />
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1] bg-bg/55 lg:hidden" />
       <a
         href="#client"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:font-medium"
@@ -92,11 +111,11 @@ export default function App() {
         Skip to content
       </a>
 
-      <div className="mx-auto w-full max-w-[680px] px-5 pb-12 sm:px-8">
+      <div className="relative z-10 mx-auto w-full max-w-[680px] px-5 pb-12 sm:px-8">
         <header className="flex items-center justify-between gap-3 pt-5">
           <a
             href="#top"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink font-display text-sm font-bold tracking-wide text-white"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink font-display text-sm font-bold tracking-wide text-bg"
             aria-label="Peterpaul Emmanuel Akintoye, back to top"
           >
             PE
@@ -109,7 +128,7 @@ export default function App() {
 
         <main id="top">
           <section className="pt-10">
-            <h1 className="font-display text-[2.5rem] font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl">
+            <h1 className="bg-linear-to-r from-ink via-ink to-line bg-clip-text pb-1 font-display text-[2.5rem] font-bold leading-[1.05] tracking-tight text-transparent sm:text-5xl">
               {hero.name}
             </h1>
             <p className="mt-3 text-xl text-muted sm:text-2xl">{hero.role}</p>
@@ -118,7 +137,7 @@ export default function App() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
                 href={contact.mailto}
-                className="inline-flex items-center gap-2 rounded-xl bg-action px-5 py-3 font-display text-sm font-semibold text-white transition-colors hover:bg-action/90"
+                className={actionClass}
               >
                 <MailIcon />
                 Send request
@@ -253,7 +272,7 @@ export default function App() {
           </ol>
 
           <section id="response" className="mt-14 scroll-mt-6">
-            <div className={`${cardClass} text-center sm:p-8`}>
+            <div className={`${cardClass} bg-linear-to-b from-card to-bg text-center sm:p-8`}>
               <p className="inline-flex items-center gap-2 rounded-full border border-ok/30 bg-ok/10 px-3 py-1 font-mono text-xs font-semibold text-ok">
                 200 OK
               </p>
@@ -266,7 +285,7 @@ export default function App() {
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <a
                   href={contact.mailto}
-                  className="inline-flex items-center gap-2 rounded-xl bg-action px-5 py-3 font-display text-sm font-semibold text-white transition-colors hover:bg-action/90"
+                  className={actionClass}
                 >
                   <MailIcon />
                   Send request
