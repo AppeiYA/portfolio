@@ -70,8 +70,8 @@ export const projects: ProjectItem[] = [
     type: 'Full-stack · AI · Live',
     summary:
       'Team project. I worked on AVA AI response engineering. I fixed bugs in AI calls with clients and in the callback feature. I also worked on AVA chatbot rendering.',
-    image: '/projects/24hr-truck.svg',
-    imageAlt: 'Cover image for 24HR Truck Services',
+    image: '/projects/24hr-truck.png',
+    imageAlt: 'Illustration of a chat assistant, a truck and a callback icon for a 24-hour truck repair service',
     liveUrl: 'https://www.24hrtruckfix.com/',
     liveLabel: '24hrtruckfix.com',
   },
@@ -80,8 +80,8 @@ export const projects: ProjectItem[] = [
     type: 'Backend · Live',
     summary:
       'I worked as a junior backend engineer at BethelLabs. I fixed wallet creation bugs and helped fix a bug in search by code and location. I also worked with escrows.',
-    image: '/projects/rayonner.svg',
-    imageAlt: 'Cover image for Rayonner Travels',
+    image: '/projects/rayonner.png',
+    imageAlt: 'Illustration of a travel route, a wallet with coins, a payment shield and a suitcase',
     liveUrl: 'https://rayonnertravels.com/',
     liveLabel: 'rayonnertravels.com',
   },
@@ -89,15 +89,15 @@ export const projects: ProjectItem[] = [
     name: 'SAGE',
     type: 'Backend · Go · Security (SIEM)',
     summary: 'An event-driven SIEM security platform built in Go, under NDA.',
-    image: '/projects/sage.svg',
-    imageAlt: 'Cover image for SAGE',
+    image: '/projects/sage.png',
+    imageAlt: 'Illustration of a security radar shield, alert pulses and connected network nodes',
   },
   {
     name: 'Attendance system',
     type: 'Backend · System design · In progress',
     summary: 'Go, PostgreSQL and tenant isolation. A system design case study.',
-    image: '/projects/attendance.svg',
-    imageAlt: 'Cover image for the attendance system',
+    image: '/projects/attendance.png',
+    imageAlt: 'Illustration of a calendar with check marks, person icons, separate groups and a database',
     repoUrl: 'https://github.com/AppeiYA/attendance-system',
   },
   {
@@ -105,8 +105,8 @@ export const projects: ProjectItem[] = [
     type: 'Financial tool · TypeScript · React',
     summary:
       'Automated token tracking tool that executes actions when trading below market price, featuring responsive charts.',
-    image: '/projects/premark.svg',
-    imageAlt: 'Cover image for premark',
+    image: '/projects/premark.png',
+    imageAlt: 'Illustration of a falling price chart, a target line and an automatic alert',
     repoUrl: 'https://github.com/AppeiYA/premark',
   },
   {
@@ -114,8 +114,8 @@ export const projects: ProjectItem[] = [
     type: 'Developer tool · Go · CLI',
     summary:
       'Command-line utility designed for diagnosing and troubleshooting development and deployment environments.',
-    image: '/projects/x-parity.svg',
-    imageAlt: 'Cover image for x-parity',
+    image: '/projects/x-parity.png',
+    imageAlt: 'Illustration of a terminal window beside two server stacks shown side by side',
     repoUrl: 'https://github.com/AppeiYA/x-parity',
   },
 ];

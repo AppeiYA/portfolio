@@ -9,6 +9,7 @@ import {
   skillGroups,
 } from './content/portfolio';
 import { Journey3D } from './ui/Journey3D';
+import { Reveal } from './ui/Reveal';
 import { Stop } from './ui/Stop';
 import { GithubIcon, MailIcon, SocialLinks } from './ui/SocialLinks';
 
@@ -128,6 +129,7 @@ export default function App() {
 
         <main id="top">
           <section className="pt-10">
+            <Reveal>
             <h1 className="bg-linear-to-r from-ink via-ink to-line bg-clip-text pb-1 font-display text-[2.5rem] font-bold leading-[1.05] tracking-tight text-transparent sm:text-5xl">
               {hero.name}
             </h1>
@@ -147,6 +149,7 @@ export default function App() {
             <div className="mt-6">
               <SocialLinks />
             </div>
+            </Reveal>
           </section>
 
           <ol className="ml-[9px] mt-12 border-l-2 border-line">
@@ -272,6 +275,7 @@ export default function App() {
           </ol>
 
           <section id="response" className="mt-14 scroll-mt-6">
+            <Reveal>
             <div className={`${cardClass} bg-linear-to-b from-card to-bg text-center sm:p-8`}>
               <p className="inline-flex items-center gap-2 rounded-full border border-ok/30 bg-ok/10 px-3 py-1 font-mono text-xs font-semibold text-ok">
                 200 OK
@@ -306,6 +310,7 @@ export default function App() {
                 </a>
               </p>
             </div>
+            </Reveal>
           </section>
         </main>
 

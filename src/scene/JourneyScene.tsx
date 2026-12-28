@@ -35,7 +35,7 @@ const FOV = 38;
 function sideShift(width: number, height: number, depth: number) {
   if (width < 1024) return 0;
   const halfWidth = Math.tan((FOV * Math.PI) / 360) * depth * (width / Math.max(height, 1));
-  return Math.max(0, Math.min(3, halfWidth - 2.55));
+  return Math.max(0, Math.min(4, halfWidth - 1.6));
 }
 
 interface Palette {
