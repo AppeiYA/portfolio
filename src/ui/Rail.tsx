@@ -162,7 +162,7 @@ export function Rail({ id, number, label, heading, note, items }: RailProps) {
   const count = String(items.length).padStart(2, '0');
 
   return (
-    <section id={id} className="relative z-10 scroll-mt-16 bg-bg py-14 lg:py-20">
+    <section id={id} className="relative z-10 scroll-mt-16 py-14 lg:py-20">
       <div className="mx-auto w-full max-w-6xl px-5 lg:px-10">
         <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">

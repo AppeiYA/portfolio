@@ -54,7 +54,7 @@ function ProfilePhoto() {
 // Chapter 01: a browser window. The request line starts below it.
 function Hero() {
   return (
-    <section id="hero" className="relative z-10 scroll-mt-16 bg-bg pt-8 lg:pt-12">
+    <section id="hero" className="relative z-10 scroll-mt-16 pt-8 lg:pt-12">
       <div className="mx-auto w-full max-w-4xl px-5 lg:px-10">
         <Reveal>
           <div className="overflow-hidden border border-ink bg-card shadow-[6px_6px_0_0_var(--shadow-hard)]">
@@ -106,7 +106,7 @@ function StartChapterBody() {
   return (
     <div>
       <blockquote className="border-l-2 border-ink pl-4 font-display text-xl font-semibold leading-snug tracking-tight text-ink sm:text-2xl">
-        “I got into programming because I wanted to build systems that solve my own problems.”
+        “I got into programming because I wanted to build systems that solve my own problems. Now I want to build systems that solve real-world problems.”
       </blockquote>
 
       <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
@@ -144,7 +144,7 @@ function HowIWork() {
   return (
     <section
       id="how"
-      className="relative z-10 scroll-mt-16 border-y border-ink bg-bg py-16 lg:py-24"
+      className="relative z-10 scroll-mt-16 border-y border-ink bg-card py-16 lg:py-24"
     >
       <div className="mx-auto max-w-4xl px-5 text-center lg:px-10">
         <Reveal>
@@ -205,7 +205,7 @@ function ContactPanel() {
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-bg font-body text-ink">
+    <div className="min-h-screen font-body text-ink">
       <a
         href="#hero"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:font-medium"
@@ -270,7 +270,7 @@ export default function App() {
         </Chapter>
       </main>
 
-      <footer className="relative z-10 bg-bg py-8 text-center font-mono text-xs text-muted">
+      <footer className="relative z-10 border-t border-edge py-8 text-center font-mono text-xs text-muted">
         <p>Peterpaul Emmanuel Akintoye © {new Date().getFullYear()}</p>
       </footer>
     </div>
