@@ -15,6 +15,21 @@
       rel="stylesheet"
     />
     <title>Peterpaul Emmanuel Akintoye · Software Engineer · Under the hood</title>
+    <script>
+      // Pick the theme before the page paints to avoid a flash.
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var theme =
+            saved === 'light' || saved === 'dark'
+              ? saved
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch (error) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

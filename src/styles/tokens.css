@@ -6,6 +6,7 @@
   --color-card: #ffffff;
   --color-edge: #d6d4cb;
   --color-muted: #4b5563;
+  --color-logo: #ffffff;
 
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
@@ -15,6 +16,21 @@
 :root {
   color-scheme: light;
   --focus-ring: #c2410c;
+  --shadow-hard: #0e1116;
+}
+
+/* Dark theme: same system, lights off. Set on <html> by the theme toggle and the head script. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0e1116;
+  --color-ink: #f3f1e9;
+  --color-line: #fb923c;
+  --color-ok: #4ade80;
+  --color-card: #161c24;
+  --color-edge: #2c3440;
+  --color-muted: #9aa6b5;
+  --focus-ring: #fb923c;
+  --shadow-hard: #3a4250;
 }
 
 html {
@@ -23,8 +39,8 @@ html {
 
 body {
   margin: 0;
-  background-color: #f5f4ef;
-  color: #0e1116;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
   font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }

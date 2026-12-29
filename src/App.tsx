@@ -57,7 +57,7 @@ function Hero() {
     <section id="hero" className="relative z-10 scroll-mt-16 bg-bg pt-8 lg:pt-12">
       <div className="mx-auto w-full max-w-4xl px-5 lg:px-10">
         <Reveal>
-          <div className="overflow-hidden border border-ink bg-card shadow-[6px_6px_0_0_var(--color-ink)]">
+          <div className="overflow-hidden border border-ink bg-card shadow-[6px_6px_0_0_var(--shadow-hard)]">
             <div className="flex items-center gap-3 border-b border-ink bg-bg px-4 py-2.5">
               <span aria-hidden="true" className="flex shrink-0 gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full border border-ink" />

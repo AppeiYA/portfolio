@@ -12,7 +12,7 @@ export function LogoMark({
   tileClass?: string;
   imgClass?: string;
 }) {
-  const tile = tech.logo ? 'border border-edge bg-card' : 'bg-ink';
+  const tile = tech.logo ? 'border border-edge bg-logo' : 'bg-ink';
   return (
     <span
       aria-hidden="true"
