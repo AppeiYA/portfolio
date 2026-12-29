@@ -29,7 +29,7 @@ export function SystemBlueprint() {
 
   return (
     <div className="space-y-4">
-      <div className="blueprint border border-ink bg-card p-4 sm:p-5">
+      <div className="blueprint bg-card p-4 shadow-card sm:p-5">
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
           Attendance API · blueprint
         </p>

@@ -58,8 +58,8 @@ function Hero() {
     <section id="hero" className="relative z-10 scroll-mt-16 pt-8 lg:pt-12">
       <div className="mx-auto w-full max-w-4xl px-5 lg:px-10">
         <Reveal variant="zoom">
-          <div className="overflow-hidden border border-ink bg-card shadow-[6px_6px_0_0_var(--shadow-hard)]">
-            <div className="flex items-center gap-3 border-b border-ink bg-bg px-4 py-2.5">
+          <div className="overflow-hidden bg-card shadow-card">
+            <div className="flex items-center gap-3 border-b border-edge bg-bg px-4 py-2.5">
               <span aria-hidden="true" className="flex shrink-0 gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full border border-ink" />
                 <span className="h-2.5 w-2.5 rounded-full border border-ink" />
@@ -167,7 +167,7 @@ function HowIWork() {
   return (
     <section
       id="how"
-      className="relative z-10 scroll-mt-16 border-y border-ink bg-card py-16 lg:py-24"
+      className="relative z-10 scroll-mt-16 bg-card py-16 shadow-soft lg:py-24"
     >
       <div className="mx-auto max-w-4xl px-5 text-center lg:px-10">
         <Reveal variant="fade">
@@ -189,9 +189,9 @@ function HowIWork() {
 function ContactPanel() {
   return (
     <Reveal variant="float">
-      <div className="overflow-hidden border border-ink bg-card">
+      <div className="overflow-hidden bg-card shadow-card">
         <Reveal variant="fade" delay={80}>
-          <div className="flex items-center justify-between gap-3 border-b border-ink bg-bg px-4 py-2.5 font-mono text-xs">
+          <div className="flex items-center justify-between gap-3 border-b border-edge bg-bg px-4 py-2.5 font-mono text-xs">
             <span className="font-semibold text-ok">200 OK</span>
             <span className="text-muted">response</span>
           </div>
@@ -315,7 +315,7 @@ export default function App() {
         </Chapter>
       </main>
 
-      <footer className="relative z-10 border-t border-edge py-8 text-center font-mono text-xs text-muted">
+      <footer className="relative z-10 py-8 text-center font-mono text-xs text-muted shadow-soft">
         <p>Peterpaul Emmanuel Akintoye © {new Date().getFullYear()}</p>
       </footer>
     </div>
