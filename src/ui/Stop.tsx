@@ -6,7 +6,8 @@ export type StopSide = 'left' | 'right';
 interface StopProps {
   id: string;
   number: string;
-  name: string;
+  /** Short stop name next to the number. Leave it out to show only the number. */
+  name?: string;
   heading: string;
   /** Side of the centre line on desktop (1024px and up). */
   side: StopSide;
@@ -81,8 +82,13 @@ export function Stop({ id, number, name, heading, side, wide = false, children }
       <StopConnector side={side} />
       <Reveal className={headColumn}>
         <p className="font-display text-sm font-semibold uppercase tracking-[0.14em] text-muted">
-          <span className="tabular-nums">{number} · </span>
-          <span className="text-line">{name}</span>
+          <span className="tabular-nums">{number}</span>
+          {name && (
+            <>
+              <span className="tabular-nums"> · </span>
+              <span className="text-line">{name}</span>
+            </>
+          )}
         </p>
         <h2 className="mt-1 font-display text-2xl font-bold leading-tight tracking-tight text-ink sm:text-3xl">
           {heading}

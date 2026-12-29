@@ -2,8 +2,6 @@ export interface Technology {
   name: string;
   /** Logo file under /public/logos, taken from Devicon. */
   logo?: string;
-  /** True for dark logos that need a light tile behind them on navy. */
-  lightTile?: boolean;
   /** Short text for a technology with no official logo. */
   badge?: string;
 }
@@ -13,11 +11,15 @@ export interface TechGroup {
   items: Technology[];
 }
 
+export type ProjectSize = 'feature' | 'medium' | 'compact';
+
 export interface ProjectItem {
   name: string;
   type: string;
   summary: string;
-  /** Supplied screenshot under /public. Cards without one show a compact text card. */
+  /** Card size on the journey line. Feature cards are the largest. */
+  size: ProjectSize;
+  /** Supplied screenshot under /public. Cards without one show a text card. */
   image?: string;
   /** Short description of the picture for screen readers. */
   imageAlt?: string;
@@ -28,7 +30,6 @@ export interface ProjectItem {
 
 export interface ExperienceItem {
   company: string;
-  initials: string;
   role: string;
   period: string;
   note?: string;
@@ -41,7 +42,9 @@ export interface AvaRow {
 }
 
 export interface AvaCase {
-  title: string;
+  intro: string;
+  problem: string;
+  fix: string;
   before: AvaRow[];
   after: AvaRow[];
 }
@@ -71,15 +74,13 @@ export const hero = {
 export const about = {
   summary:
     "I'm a software engineer and Computer Science student at the University of Ibadan. I work mostly on backends in Go, and also build full-stack features with TypeScript and React.",
-  stack:
-    'On the backend I work with Go and Node.js, and on the front with React, Next.js and TypeScript. I also use PostgreSQL, Redis, MongoDB, Docker and AWS.',
 };
 
 export const techGroups: TechGroup[] = [
   {
     label: 'Languages',
     items: [
-      { name: 'Go', logo: 'go.svg', lightTile: true },
+      { name: 'Go', logo: 'go.svg' },
       { name: 'TypeScript', logo: 'typescript.svg' },
       { name: 'JavaScript', logo: 'javascript.svg' },
       { name: 'Python', logo: 'python.svg' },
@@ -90,7 +91,7 @@ export const techGroups: TechGroup[] = [
     label: 'Frontend',
     items: [
       { name: 'React', logo: 'react.svg' },
-      { name: 'Next.js', logo: 'nextjs.svg', lightTile: true },
+      { name: 'Next.js', logo: 'nextjs.svg' },
       { name: 'Tailwind CSS', logo: 'tailwindcss.svg' },
       { name: 'HTML5', logo: 'html5.svg' },
       { name: 'CSS3', logo: 'css3.svg' },
@@ -101,10 +102,10 @@ export const techGroups: TechGroup[] = [
     items: [
       { name: 'Node.js', logo: 'nodejs.svg' },
       { name: 'NestJS', logo: 'nestjs.svg' },
-      { name: 'Express', logo: 'express.svg', lightTile: true },
+      { name: 'Express', logo: 'express.svg' },
       { name: 'Gin', badge: 'Gin' },
-      { name: 'Fiber', logo: 'fiber.svg', lightTile: true },
-      { name: 'Spring Boot', logo: 'spring.svg', lightTile: true },
+      { name: 'Fiber', logo: 'fiber.svg' },
+      { name: 'Spring Boot', logo: 'spring.svg' },
     ],
   },
   {
@@ -120,11 +121,11 @@ export const techGroups: TechGroup[] = [
   {
     label: 'Cloud and tools',
     items: [
-      { name: 'AWS', logo: 'aws.svg', lightTile: true },
-      { name: 'Docker', logo: 'docker.svg', lightTile: true },
+      { name: 'AWS', logo: 'aws.svg' },
+      { name: 'Docker', logo: 'docker.svg' },
       { name: 'Nginx', logo: 'nginx.svg' },
       { name: 'Git', logo: 'git.svg' },
-      { name: 'GitHub', logo: 'github.svg', lightTile: true },
+      { name: 'GitHub', logo: 'github.svg' },
       { name: 'GitHub Actions', logo: 'github-actions.svg' },
       { name: 'OpenTelemetry', logo: 'opentelemetry.svg' },
     ],
@@ -148,14 +149,16 @@ export const projects: ProjectItem[] = [
   {
     name: '24HR Truck Services',
     type: 'Full-stack · AI · Live',
+    size: 'feature',
     summary:
-      'Team project. I worked on AVA AI response engineering. I fixed bugs in AI calls with clients and in the callback feature. I also worked on AVA chatbot rendering.',
+      "Team project. I worked on AVA, the company's AI assistant, and its response engineering. I fixed bugs in AI calls with clients and in the callback feature. I also worked on AVA chatbot rendering.",
     liveUrl: 'https://www.24hrtruckfix.com/',
     liveLabel: '24hrtruckfix.com',
   },
   {
     name: 'Rayonner Travels',
     type: 'Backend · Live',
+    size: 'feature',
     summary:
       'I worked as a junior backend engineer at BethelLabs. I fixed wallet creation bugs and helped fix a bug in search by code and location. I also worked with escrows.',
     liveUrl: 'https://rayonnertravels.com/',
@@ -164,17 +167,20 @@ export const projects: ProjectItem[] = [
   {
     name: 'SAGE',
     type: 'Backend · Go · Security (SIEM)',
+    size: 'medium',
     summary: 'An event-driven SIEM security platform built in Go, under NDA.',
   },
   {
     name: 'Attendance system',
     type: 'Backend · System design · In progress',
+    size: 'medium',
     summary: 'Go, PostgreSQL and tenant isolation. A system design case study.',
     repoUrl: 'https://github.com/AppeiYA/attendance-system',
   },
   {
     name: 'premark',
     type: 'Backend · Go · Hackathon',
+    size: 'compact',
     summary:
       'A rule-based smart buyer for PreStocks tokens. It signals when a token trades far enough below its mark price and passes safety checks.',
     repoUrl: 'https://github.com/AppeiYA/premark',
@@ -182,6 +188,7 @@ export const projects: ProjectItem[] = [
   {
     name: 'x-parity',
     type: 'Developer tool · Go · CLI',
+    size: 'compact',
     summary:
       'A Go command-line tool that captures environment details and compares them to find differences between machines.',
     repoUrl: 'https://github.com/AppeiYA/x-parity',
@@ -189,25 +196,30 @@ export const projects: ProjectItem[] = [
 ];
 
 export const avaCase: AvaCase = {
-  title: 'AVA: a job instead of a held request',
+  intro:
+    'AVA is the AI assistant of 24HR Truck Services, a truck repair and roadside help business. People can chat with it, and it also handles calls with clients.',
+  problem:
+    "Sometimes AVA took too long, and the request timed out. Other times, a question it wasn't allowed to handle got a confusing standard reply.",
+  fix:
+    "Slow work now becomes a background task, so the request doesn't sit waiting. Errors are now clearly defined.",
   before: [
     {
-      from: 'Query the AI was not allowed to handle',
-      to: 'Template reply users could not understand',
+      from: 'A question AVA is not allowed to handle',
+      to: 'A confusing standard reply',
     },
     {
-      from: 'Request waits for the AI response',
-      to: 'Timeout',
+      from: 'A request that takes too long',
+      to: 'The request times out',
     },
   ],
   after: [
     {
-      from: 'Query the AI was not allowed to handle',
-      to: 'Errors are clearly defined',
+      from: 'A question AVA is not allowed to handle',
+      to: 'A clear error message',
     },
     {
-      from: 'Request',
-      to: 'A job is created instead of holding the request open',
+      from: 'Slow work',
+      to: 'Becomes a background task, so the request is not kept waiting',
     },
   ],
 };
@@ -215,33 +227,28 @@ export const avaCase: AvaCase = {
 export const experience: ExperienceItem[] = [
   {
     company: 'Camie',
-    initials: 'C',
     role: 'Fullstack Engineer',
     period: 'June 2026 to present',
     note: 'Remote',
   },
   {
     company: 'Traceworka',
-    initials: 'T',
     role: 'Software Engineering Intern',
     period: 'July 2026 to present',
   },
   {
     company: 'BethelLabs',
-    initials: 'B',
     role: 'Junior Backend Developer / Backend Intern',
     period: 'July 2025 to July 2026',
     note: 'Remote',
   },
   {
     company: 'Sheda House',
-    initials: 'S',
     role: 'Backend Engineering Intern',
     period: 'Jan 2026 to Mar 2026',
   },
   {
     company: 'Yemi Pidan & Co',
-    initials: 'Y',
     role: 'Full Stack Development Intern',
     period: 'April 2025 to June 2025',
     link: {
