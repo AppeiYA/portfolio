@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { chapters } from '../content/portfolio';
+import { ThemeToggle } from './ThemeToggle';
 
 // Small sticky chapter menu for jumping between sections.
 export function ChapterMenu() {
@@ -43,18 +44,21 @@ export function ChapterMenu() {
           </span>
           <span className="hidden sm:inline">Under the hood</span>
         </a>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="chapter-menu"
-          onClick={() => setOpen((value) => !value)}
-          className="inline-flex items-center gap-2 rounded-lg border border-ink px-3 py-1.5 font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink transition-colors hover:bg-ink hover:text-bg"
-        >
-          Chapters
-          <span aria-hidden="true" className="text-sm leading-none">
-            {open ? '−' : '+'}
-          </span>
-        </button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="chapter-menu"
+            onClick={() => setOpen((value) => !value)}
+            className="inline-flex items-center gap-2 rounded-lg border border-ink px-3 py-1.5 font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink transition-colors hover:bg-ink hover:text-bg"
+          >
+            Chapters
+            <span aria-hidden="true" className="text-sm leading-none">
+              {open ? '−' : '+'}
+            </span>
+          </button>
+        </div>
       </div>
 
       <nav
