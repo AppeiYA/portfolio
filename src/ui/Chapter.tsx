@@ -1,0 +1,60 @@
+import type { ReactNode } from 'react';
+import { Reveal } from './Reveal';
+
+export type ChapterSide = 'left' | 'right';
+
+interface ChapterProps {
+  id: string;
+  number: string;
+  label: string;
+  heading: string;
+  /** Side of the centre line on desktop (1024px and up). Phones always use the left line. */
+  side: ChapterSide;
+  /** Small label next to the heading, for example an "In progress" badge. */
+  aside?: ReactNode;
+  children: ReactNode;
+}
+
+// A chapter that sits on the request line. Desktop: centre line, alternating side.
+// Phones: left line. Each chapter brings its own body layout.
+export function Chapter({ id, number, label, heading, side, aside, children }: ChapterProps) {
+  const left = side === 'left';
+  const headingColumn = left
+    ? 'lg:col-start-1 lg:row-start-1 lg:text-right lg:pr-2'
+    : 'lg:col-start-2 lg:row-start-1 lg:pl-2';
+  const bodyColumn = left
+    ? 'mt-5 lg:col-start-1 lg:row-start-2 lg:mt-6 lg:pr-2'
+    : 'mt-5 lg:col-start-2 lg:row-start-2 lg:mt-6 lg:pl-2';
+
+  return (
+    <section id={id} className="relative scroll-mt-16 py-14 lg:py-20">
+      <span aria-hidden="true" className="chapter-line" />
+      <span aria-hidden="true" className="chapter-node" />
+      <div className="mx-auto w-full max-w-6xl pl-12 pr-5 lg:grid lg:grid-cols-2 lg:gap-x-24 lg:px-10">
+        <Reveal className={headingColumn}>
+          <div className="relative">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-line">
+              <span>{number}</span>
+              <span> / {label}</span>
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-3 lg:justify-start">
+              <h2 className="font-display text-2xl font-bold leading-tight tracking-tight text-ink sm:text-3xl">
+                {heading}
+              </h2>
+              {aside}
+            </div>
+            <span
+              aria-hidden="true"
+              className={`absolute top-2 hidden h-px w-12 bg-line lg:block ${
+                left ? '-right-12' : '-left-12'
+              }`}
+            />
+          </div>
+        </Reveal>
+        <div className={bodyColumn}>
+          <Reveal>{children}</Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}

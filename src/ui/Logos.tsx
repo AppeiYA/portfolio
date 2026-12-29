@@ -1,22 +1,22 @@
 import { useState } from 'react';
-import { aboutTech, asset, techGroups, type Technology } from '../content/portfolio';
+import { aboutTech, asset, type Technology } from '../content/portfolio';
 
-// A logo from Devicon on a light tile so every colour shows on navy.
-// Items with no official logo show a short text badge instead.
+// A logo from Devicon on a white tile so every colour shows on the light page.
+// Items with no official logo show a short dark text badge instead.
 export function LogoMark({
   tech,
-  tileClass = 'h-10 w-10',
-  imgClass = 'h-6 w-6',
+  tileClass = 'h-9 w-9',
+  imgClass = 'h-5 w-5',
 }: {
   tech: Technology;
   tileClass?: string;
   imgClass?: string;
 }) {
-  const tile = tech.logo ? 'bg-[#e8f0ff]' : 'bg-ink/[0.1]';
+  const tile = tech.logo ? 'border border-edge bg-card' : 'bg-ink';
   return (
     <span
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-lg ${tile} ${tileClass}`}
+      className={`flex shrink-0 items-center justify-center rounded-md ${tile} ${tileClass}`}
     >
       {tech.logo ? (
         <img
@@ -27,37 +27,11 @@ export function LogoMark({
           className={`${imgClass} object-contain`}
         />
       ) : (
-        <span className="px-0.5 font-display text-[10px] font-bold leading-none tracking-tight text-ink">
+        <span className="px-0.5 font-mono text-[10px] font-semibold leading-none tracking-tight text-bg">
           {tech.badge ?? tech.name}
         </span>
       )}
     </span>
-  );
-}
-
-// Full list for stop 02: compact grid, name under every logo.
-export function TechGrid() {
-  return (
-    <div className="space-y-6">
-      {techGroups.map((group) => (
-        <div key={group.label}>
-          <h3 className="font-display text-base font-semibold text-ink">{group.label}</h3>
-          <ul className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-5">
-            {group.items.map((tech) => (
-              <li
-                key={tech.name}
-                className="group flex flex-col items-center gap-2 rounded-xl border border-edge bg-card px-2 py-3 text-center transition-[border-color,translate] duration-200 hover:-translate-y-0.5 hover:border-line/70"
-              >
-                <span className="transition-transform duration-200 group-hover:scale-110">
-                  <LogoMark tech={tech} />
-                </span>
-                <span className="text-[13px] font-medium leading-tight text-ink">{tech.name}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
   );
 }
 
@@ -111,20 +85,22 @@ export function TechMarquee() {
 
   return (
     <div
-      className="logo-block"
+      className="logo-block border border-edge bg-card p-4"
       data-paused={paused || touched}
       onTouchStart={() => setTouched(true)}
       onTouchEnd={() => setTouched(false)}
       onTouchCancel={() => setTouched(false)}
     >
       <div className="flex items-center justify-between gap-3">
-        <h3 className="font-display text-sm font-semibold text-ink">My stack</h3>
+        <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-ink">
+          My stack
+        </h3>
         <button
           type="button"
           onClick={() => setPaused((value) => !value)}
           aria-pressed={paused}
           aria-label="Pause the scrolling technology row"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-edge bg-card text-ink transition-colors hover:border-line hover:text-line motion-reduce:hidden"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-edge bg-bg text-ink transition-colors hover:border-line hover:text-line motion-reduce:hidden"
         >
           {paused ? <PlayIcon /> : <PauseIcon />}
         </button>

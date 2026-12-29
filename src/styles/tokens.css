@@ -1,26 +1,20 @@
 @theme {
-  --color-bg: #081428;
-  --color-ink: #f2f7ff;
-  --color-line: #6fb8ff;
-  --color-action: #4a9be8;
-  --color-ok: #7fd6e6;
-  --color-bad: #ff8a70;
-  --color-star: #ffb36b;
-  --color-planet: #3f5488;
-  --color-card: #0b1a33;
-  --color-edge: #1e3355;
-  --color-muted: #c9d8ee;
+  --color-bg: #f5f4ef;
+  --color-ink: #0e1116;
+  --color-line: #c2410c;
+  --color-ok: #15803d;
+  --color-card: #ffffff;
+  --color-edge: #d6d4cb;
+  --color-muted: #4b5563;
 
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
-  color-scheme: dark;
-  --focus-ring: #6fb8ff;
-  /* Scene colours, read by the 3D scene. */
-  --color-star: #ffb36b;
-  --color-planet: #3f5488;
+  color-scheme: light;
+  --focus-ring: #c2410c;
 }
 
 html {
@@ -29,46 +23,85 @@ html {
 
 body {
   margin: 0;
-  background-color: #081428;
-  color: #f2f7ff;
+  background-color: #f5f4ef;
+  color: #0e1116;
   font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Nebula glow behind the page. Flat colours fade into the space blue. */
-.space-bg {
-  background:
-    radial-gradient(60rem 40rem at 85% -5%, rgb(74 155 232 / 0.34), transparent 60%),
-    radial-gradient(48rem 36rem at -10% 30%, rgb(139 92 246 / 0.2), transparent 62%),
-    radial-gradient(52rem 40rem at 80% 78%, rgb(255 138 92 / 0.16), transparent 62%),
-    radial-gradient(40rem 30rem at 10% 100%, rgb(74 155 232 / 0.18), transparent 60%),
-    linear-gradient(180deg, #081428 0%, #0a1830 55%, #081428 100%);
+/* The request line: centre on desktop, left on phones. Each on-line chapter draws its own segment. */
+.chapter-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1.25rem;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-line);
 }
 
-/* Keep section headings readable when the 3D scene passes behind them. */
-h2 {
-  text-shadow:
-    0 1px 2px rgb(8 20 40 / 0.75),
-    0 0 20px rgb(8 20 40 / 0.7);
+.chapter-node {
+  position: absolute;
+  top: 4rem;
+  left: 1.25rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--color-line);
+  background: var(--color-bg);
+  transform: translate(-50%, -50%);
 }
 
-/* Desktop: the journey line runs down the centre of the page. */
 @media (min-width: 1024px) {
-  .journey::before {
-    content: "";
-    position: absolute;
+  .chapter-line {
     left: 50%;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    transform: translateX(-50%);
-    background: linear-gradient(
-      180deg,
-      var(--color-line) 0%,
-      rgb(111 184 255 / 0.6) 82%,
-      rgb(111 184 255 / 0) 100%
-    );
   }
+
+  .chapter-node {
+    top: 5.5rem;
+    left: 50%;
+  }
+}
+
+/* Horizontal chapters: swipeable rail on phones, pinned sideways scroll on desktop. */
+.rail-track {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 0.75rem;
+  scroll-padding-inline: 1.25rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.rail-track::-webkit-scrollbar {
+  display: none;
+}
+
+.rail-card {
+  flex-shrink: 0;
+  align-self: flex-start;
+  scroll-snap-align: start;
+}
+
+.rail[data-pinned="true"] .rail-sticky {
+  position: sticky;
+  top: 0;
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+}
+
+/* While pinned, page scroll drives the rail, so turn off snapping. */
+.rail[data-pinned="true"] .rail-track {
+  scroll-snap-type: none;
+}
+
+/* Blueprint dotted paper for the system design panel. */
+.blueprint {
+  background-image: radial-gradient(var(--color-edge) 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 /* Technology logo row in About me: slow seamless loop. */
@@ -98,13 +131,13 @@ h2 {
   }
 }
 
-/* Sections fade and float up when they scroll into view. */
+/* Sections fade and lift in when they scroll into view. */
 .reveal {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(14px);
   transition:
-    opacity 0.7s ease-out,
-    transform 0.7s cubic-bezier(0.22, 0.68, 0.36, 1);
+    opacity 0.5s ease-out,
+    transform 0.5s cubic-bezier(0.22, 0.68, 0.36, 1);
 }
 
 .reveal[data-shown='true'] {
@@ -128,5 +161,22 @@ h2 {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* Reduced motion: horizontal chapters stack vertically. */
+  .rail-track {
+    flex-direction: column;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .rail .rail-card {
+    width: 100%;
+    max-width: none;
+  }
+
+  .rail-hint,
+  .rail-nav {
+    display: none;
   }
 }

@@ -27,12 +27,21 @@ export function MailIcon() {
   );
 }
 
+export function LinkIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-4 w-4">
+      <path d="M7 17 17 7" />
+      <path d="M8 7h9v9" />
+    </svg>
+  );
+}
+
 export function SocialLinks({ withEmail = true }: { withEmail?: boolean }) {
   const linkClass =
     'inline-flex h-11 w-11 items-center justify-center rounded-full border border-edge bg-card text-ink transition-colors hover:border-line hover:text-line';
 
   return (
-    <ul className="flex items-center gap-3">
+    <ul className="flex items-center gap-2.5">
       <li>
         <a className={linkClass} href={contact.github} target="_blank" rel="noreferrer" aria-label="GitHub profile">
           <GithubIcon />
