@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react';
-import { Reveal } from './Reveal';
+import { Reveal, type RevealVariant } from './Reveal';
 
 export interface RailItem {
   key: string;
@@ -13,6 +13,8 @@ interface RailProps {
   label: string;
   heading: string;
   note?: string;
+  headingVariant?: RevealVariant;
+  cardVariant?: RevealVariant;
   items: RailItem[];
 }
 
@@ -21,7 +23,16 @@ interface RailProps {
 // Phones: a swipeable rail with a hint and a position indicator.
 // Keyboard focus and links inside cards move the rail natively.
 // With reduced motion the rail does not pin and the cards stack vertically.
-export function Rail({ id, number, label, heading, note, items }: RailProps) {
+export function Rail({
+  id,
+  number,
+  label,
+  heading,
+  note,
+  headingVariant = 'float',
+  cardVariant = 'float',
+  items,
+}: RailProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -164,7 +175,7 @@ export function Rail({ id, number, label, heading, note, items }: RailProps) {
   return (
     <section id={id} className="relative z-10 scroll-mt-16 py-14 lg:py-20">
       <div className="mx-auto w-full max-w-6xl px-5 lg:px-10">
-        <Reveal>
+        <Reveal variant={headingVariant}>
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
             <div>
               <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-line">
@@ -194,9 +205,11 @@ export function Rail({ id, number, label, heading, note, items }: RailProps) {
               onFocus={onFocus}
               className="rail-track px-5 lg:px-[max(2.5rem,calc((100vw-72rem)/2+2.5rem))]"
             >
-              {items.map((item) => (
+              {items.map((item, i) => (
                 <div key={item.key} data-rail-card className="rail-card">
-                  {item.node}
+                  <Reveal variant={cardVariant} delay={i * 80}>
+                    {item.node}
+                  </Reveal>
                 </div>
               ))}
             </div>

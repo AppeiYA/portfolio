@@ -17,8 +17,8 @@
   color-scheme: light;
   --focus-ring: #c2410c;
   --shadow-hard: #0e1116;
-  --grid-line: rgba(14, 17, 22, 0.055);
-  --grid-major: rgba(14, 17, 22, 0.1);
+  --grid-line: rgba(14, 17, 22, 0.03);
+  --grid-major: rgba(14, 17, 22, 0.055);
 }
 
 /* Dark theme: same system, lights off. Set on <html> by the theme toggle and the head script. */
@@ -33,28 +33,19 @@
   --color-muted: #9aa6b5;
   --focus-ring: #fb923c;
   --shadow-hard: #3a4250;
-  --grid-line: rgba(243, 241, 233, 0.05);
-  --grid-major: rgba(243, 241, 233, 0.1);
+  --grid-line: rgba(243, 241, 233, 0.028);
+  --grid-major: rgba(243, 241, 233, 0.05);
 }
 
 html {
+  overflow-x: clip;
   scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
+  overflow-x: clip;
   background-color: var(--color-bg);
-  /* Faint graph paper: small squares every 32px, stronger lines every 160px. */
-  background-image:
-    linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size:
-    160px 160px,
-    160px 160px,
-    32px 32px,
-    32px 32px;
   color: var(--color-ink);
   font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -99,7 +90,8 @@ body {
   display: flex;
   gap: 1rem;
   overflow-x: auto;
-  padding-bottom: 0.75rem;
+  overflow-y: clip;
+  padding-bottom: 1.75rem;
   scroll-padding-inline: 1.25rem;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -127,6 +119,24 @@ body {
 /* While pinned, page scroll drives the rail, so turn off snapping. */
 .rail[data-pinned="true"] .rail-track {
   scroll-snap-type: none;
+}
+
+/* Fixed faint graph paper: small squares every 32px, stronger lines every 160px.
+   Fixed to the viewport so the canvas box-fill wave always lines up with the cells. */
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size:
+    160px 160px,
+    160px 160px,
+    32px 32px,
+    32px 32px;
 }
 
 /* Blueprint dotted paper for the system design panel. */
@@ -162,18 +172,45 @@ body {
   }
 }
 
-/* Sections fade and lift in when they scroll into view. */
+/* Blocks and components animate in and out as they enter or leave the viewport.
+   Different variants vary the motion per section; --reveal-delay cascades items in. */
 .reveal {
+  --reveal-offset: translate3d(0, 28px, 0);
   opacity: 0;
-  transform: translateY(14px);
+  transform: var(--reveal-offset);
   transition:
-    opacity 0.5s ease-out,
-    transform 0.5s cubic-bezier(0.22, 0.68, 0.36, 1);
+    opacity 0.36s ease-in,
+    transform 0.42s ease-in;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal[data-variant='float'] {
+  --reveal-offset: translate3d(0, 28px, 0);
+}
+
+.reveal[data-variant='fade'] {
+  --reveal-offset: none;
+}
+
+.reveal[data-variant='left'] {
+  --reveal-offset: translate3d(-36px, 0, 0);
+}
+
+.reveal[data-variant='right'] {
+  --reveal-offset: translate3d(36px, 0, 0);
+}
+
+.reveal[data-variant='zoom'] {
+  --reveal-offset: scale(0.88);
 }
 
 .reveal[data-shown='true'] {
   opacity: 1;
   transform: none;
+  transition:
+    opacity 0.55s ease-out,
+    transform 0.6s cubic-bezier(0.22, 0.68, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
 }
 
 :focus-visible {
@@ -191,7 +228,15 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .reveal,
+  .reveal[data-shown='true'] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   /* Reduced motion: horizontal chapters stack vertically. */

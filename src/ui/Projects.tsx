@@ -122,6 +122,8 @@ export function ProjectsRail() {
       number="05"
       label="Projects"
       heading="Projects"
+      headingVariant="left"
+      cardVariant="float"
       items={projects.map((project, index) => ({
         key: project.name,
         label: project.name,
