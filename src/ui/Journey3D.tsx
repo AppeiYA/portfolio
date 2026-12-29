@@ -3,6 +3,17 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 // The 3D code loads only after the text is on the page.
 const JourneyScene = lazy(() => import('../scene/JourneyScene'));
 
+// Sky zone for each part of the page: intro and About, skills, projects,
+// AVA, experience, contact.
+const ZONE_SECTIONS: [string, number][] = [
+  ['response', 5],
+  ['database', 4],
+  ['queue', 3],
+  ['services', 2],
+  ['gateway', 1],
+  ['client', 0],
+];
+
 function hasWebGL() {
   try {
     const canvas = document.createElement('canvas');
@@ -17,6 +28,7 @@ export function Journey3D() {
   const [ready, setReady] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [light, setLight] = useState(false);
+  const [zone, setZone] = useState(0);
   const progress = useRef(0);
 
   // Check WebGL and the visitor's motion and device settings.
@@ -40,19 +52,32 @@ export function Journey3D() {
     };
   }, []);
 
-  // Scroll progress from the first stop (Client) to the last stop (Database).
+  // Scroll progress from the first stop (Client) to the last stop (Database),
+  // and the page part in the middle of the screen for the sky.
   useEffect(() => {
     if (!supported) return;
 
     const update = () => {
       const start = document.getElementById('client');
       const end = document.getElementById('database');
-      if (!start || !end) return;
-      const top = start.getBoundingClientRect().top + window.scrollY;
-      const bottom = end.getBoundingClientRect().bottom + window.scrollY;
       const center = window.scrollY + window.innerHeight * 0.5;
-      const span = Math.max(bottom - top, 1);
-      progress.current = Math.min(1, Math.max(0, (center - top) / span));
+
+      if (start && end) {
+        const top = start.getBoundingClientRect().top + window.scrollY;
+        const bottom = end.getBoundingClientRect().bottom + window.scrollY;
+        const span = Math.max(bottom - top, 1);
+        progress.current = Math.min(1, Math.max(0, (center - top) / span));
+      }
+
+      let next = 0;
+      for (const [id, value] of ZONE_SECTIONS) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top + window.scrollY <= center) {
+          next = value;
+          break;
+        }
+      }
+      setZone((current) => (current === next ? current : next));
     };
 
     window.addEventListener('scroll', update, { passive: true });
@@ -98,7 +123,7 @@ export function Journey3D() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
       <Suspense fallback={null}>
-        <JourneyScene progressRef={progress} reduced={reduced} light={light} />
+        <JourneyScene progressRef={progress} zone={zone} reduced={reduced} light={light} />
       </Suspense>
     </div>
   );

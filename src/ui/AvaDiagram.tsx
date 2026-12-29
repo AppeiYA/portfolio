@@ -76,8 +76,8 @@ function FlowPanel({
   );
 }
 
-// AVA before/after diagram. The page facts stay on screen in both panels.
-// The "Break it" switch selects the broken path (before) or the fixed path (after).
+// AVA before/after diagram. Both panels stay on screen.
+// The "Show the old problem" switch highlights the old problem (before) or the fix (after).
 export function AvaDiagram() {
   const [broken, setBroken] = useState(false);
 
@@ -85,7 +85,7 @@ export function AvaDiagram() {
     <div className="mt-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-medium text-ink" aria-live="polite">
-          {broken ? 'Showing the broken path' : 'Showing the fixed path'}
+          {broken ? 'Showing the old problem' : 'Showing the fix'}
         </p>
         <button
           type="button"
@@ -94,7 +94,7 @@ export function AvaDiagram() {
           onClick={() => setBroken((value) => !value)}
           className="inline-flex items-center gap-2.5 rounded-full border border-edge bg-bg py-1.5 pl-3.5 pr-2 text-sm font-medium text-ink transition-colors hover:border-line"
         >
-          Break it
+          Show the old problem
           <span
             aria-hidden="true"
             className={`relative h-6 w-11 rounded-full border transition-colors ${
@@ -114,14 +114,14 @@ export function AvaDiagram() {
         <FlowPanel
           state="before"
           title="Before"
-          note={broken ? 'Broken' : 'Old path'}
+          note="Old problem"
           rows={avaCase.before}
           active={broken}
         />
         <FlowPanel
           state="after"
           title="After"
-          note={!broken ? 'Fixed' : 'Safe path'}
+          note="The fix"
           rows={avaCase.after}
           active={!broken}
         />

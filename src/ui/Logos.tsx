@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { aboutTech, asset, techGroups, type Technology } from '../content/portfolio';
 
-// A logo from Devicon on a tile. Dark logos get a light tile so they show on navy.
+// A logo from Devicon on a light tile so every colour shows on navy.
 // Items with no official logo show a short text badge instead.
 export function LogoMark({
   tech,
@@ -12,7 +12,7 @@ export function LogoMark({
   tileClass?: string;
   imgClass?: string;
 }) {
-  const tile = tech.lightTile ? 'bg-[#f1f5ff]' : 'bg-ink/[0.07]';
+  const tile = tech.logo ? 'bg-[#e8f0ff]' : 'bg-ink/[0.1]';
   return (
     <span
       aria-hidden="true"

@@ -8,6 +8,7 @@ import {
   hero,
   projects,
   type ProjectItem as Project,
+  type ProjectSize,
 } from './content/portfolio';
 import { AvaDiagram } from './ui/AvaDiagram';
 import { Journey3D } from './ui/Journey3D';
@@ -19,6 +20,49 @@ import { GithubIcon, MailIcon, SocialLinks } from './ui/SocialLinks';
 const cardClass = 'rounded-2xl border border-edge bg-card p-5';
 const actionClass =
   'inline-flex items-center gap-2 rounded-xl bg-linear-to-br from-action to-[#2f7fd6] px-5 py-3 font-display text-sm font-semibold text-bg shadow-[0_0_28px_-6px_rgb(74_155_232/0.7)] transition-[filter] hover:brightness-110';
+
+// Card sizes: feature cards for the main projects, medium for the next two,
+// compact for the small tools.
+const cardSizes: Record<
+  ProjectSize,
+  {
+    article: string;
+    title: string;
+    type: string;
+    summary: string;
+    image: string;
+    list: string;
+    link: string;
+  }
+> = {
+  feature: {
+    article: 'rounded-3xl bg-linear-to-br from-card via-card to-[#0e2346] p-6 sm:p-8',
+    title: 'text-xl sm:text-2xl',
+    type: 'mt-1.5 text-sm',
+    summary: 'mt-3 text-base leading-relaxed sm:text-lg',
+    image: 'mb-5 aspect-[16/9]',
+    list: 'mt-6 gap-2.5',
+    link: 'px-4 py-2 text-sm',
+  },
+  medium: {
+    article: 'rounded-2xl bg-card p-5',
+    title: 'text-lg',
+    type: 'mt-1 text-sm',
+    summary: 'mt-2.5 text-base leading-relaxed',
+    image: 'mb-4 aspect-[16/10]',
+    list: 'mt-4 gap-2',
+    link: 'px-3 py-1.5 text-sm',
+  },
+  compact: {
+    article: 'rounded-xl bg-card/90 p-4',
+    title: 'text-base',
+    type: 'mt-0.5 text-[13px]',
+    summary: 'mt-1.5 text-sm leading-relaxed',
+    image: 'mb-3 aspect-video',
+    list: 'mt-3 gap-1.5',
+    link: 'px-2.5 py-1 text-xs',
+  },
+};
 
 function LinkIcon() {
   return (
@@ -59,10 +103,13 @@ function ProfilePhoto() {
 }
 
 function ProjectCard({ project }: { project: Project }) {
+  const size = cardSizes[project.size];
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-edge bg-card p-4 transition-colors hover:border-line/50 sm:p-5">
+    <article
+      className={`flex h-full flex-col overflow-hidden border border-edge transition-colors hover:border-line/50 ${size.article}`}
+    >
       {project.image && (
-        <div className="mb-4 aspect-[16/10] w-full overflow-hidden rounded-xl border border-edge bg-bg">
+        <div className={`w-full overflow-hidden rounded-xl border border-edge bg-bg ${size.image}`}>
           <img
             src={project.image}
             alt={project.imageAlt ?? project.name}
@@ -72,20 +119,20 @@ function ProjectCard({ project }: { project: Project }) {
           />
         </div>
       )}
-      <h3 className="font-display text-lg font-bold tracking-tight text-ink">{project.name}</h3>
-      <p className="mt-1 text-sm font-medium uppercase tracking-[0.08em] text-muted">
+      <h3 className={`font-display font-bold tracking-tight text-ink ${size.title}`}>{project.name}</h3>
+      <p className={`font-medium uppercase tracking-[0.08em] text-muted ${size.type}`}>
         {project.type}
       </p>
-      <p className="mt-2.5 flex-1 text-base leading-relaxed text-muted">{project.summary}</p>
+      <p className={`flex-1 text-muted ${size.summary}`}>{project.summary}</p>
       {(project.repoUrl || project.liveUrl) && (
-        <ul className="mt-4 flex flex-wrap gap-2">
+        <ul className={`flex flex-wrap ${size.list}`}>
           {project.repoUrl && (
             <li>
               <a
                 href={project.repoUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-edge px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-line hover:text-line"
+                className={`inline-flex items-center gap-1.5 rounded-lg border border-edge font-medium text-ink transition-colors hover:border-line hover:text-line ${size.link}`}
               >
                 <GithubIcon />
                 GitHub
@@ -98,7 +145,7 @@ function ProjectCard({ project }: { project: Project }) {
                 href={project.liveUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-edge px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-line hover:text-line"
+                className={`inline-flex items-center gap-1.5 rounded-lg border border-edge font-medium text-ink transition-colors hover:border-line hover:text-line ${size.link}`}
                 aria-label={`${project.name} live site (${project.liveLabel ?? 'opens in a new tab'})`}
               >
                 <LinkIcon />
@@ -189,8 +236,9 @@ export default function App() {
           <ol className="journey relative ml-[9px] border-l-2 border-line lg:ml-0 lg:border-l-0">
             <Stop id="client" number="01" name="Client" heading="About me" side="left">
               <p className="text-base leading-relaxed text-muted">{about.summary}</p>
-              <p className="mt-4 text-base leading-relaxed text-muted">{about.stack}</p>
-              <TechMarquee />
+              <div className="mt-5">
+                <TechMarquee />
+              </div>
             </Stop>
 
             <Stop id="gateway" number="02" name="API gateway" heading="What I work with" side="right">
@@ -205,12 +253,17 @@ export default function App() {
               </ol>
             </Stop>
 
-            <Stop id="queue" number="04" name="Queue &amp; workers" heading="Work that happens later" side="right">
-              <article className={cardClass}>
-                <div className="flex items-start gap-3">
+            <Stop
+              id="queue"
+              number="04"
+              heading="Helping AVA answer without keeping people waiting"
+              side="right"
+            >
+              <article className={`${cardClass} sm:p-6`}>
+                <div className="flex items-center gap-3">
                   <span
                     aria-hidden="true"
-                    className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-line/10 text-line"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-line/10 text-line"
                   >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
                       <path d="M21 12a9 9 0 0 1-9 9" />
@@ -219,55 +272,54 @@ export default function App() {
                       <path d="M3 21v-6h6" />
                     </svg>
                   </span>
-                  <div>
-                    <p className="text-sm font-medium uppercase tracking-[0.08em] text-muted">
-                      AVA case study
-                    </p>
-                    <h3 className="mt-0.5 font-display text-lg font-bold tracking-tight text-ink">
-                      {avaCase.title}
-                    </h3>
-                  </div>
+                  <p className="text-sm font-medium uppercase tracking-[0.08em] text-muted">
+                    AVA case study
+                  </p>
                 </div>
+
+                <p className="mt-4 text-base leading-relaxed text-ink">{avaCase.intro}</p>
+                <p className="mt-3 text-base leading-relaxed text-muted">
+                  <strong className="font-semibold text-ink">What went wrong:</strong>{' '}
+                  {avaCase.problem}
+                </p>
+                <p className="mt-2 text-base leading-relaxed text-muted">
+                  <strong className="font-semibold text-ink">What I changed:</strong>{' '}
+                  {avaCase.fix}
+                </p>
 
                 <AvaDiagram />
               </article>
             </Stop>
 
             <Stop id="database" number="05" name="Database" heading="Stored records (Experience)" side="left">
-              <ol className="space-y-3">
+              <ol className="relative ml-1.5 border-l-2 border-line/40 pl-5 sm:ml-0 sm:pl-6">
                 {experience.map((job) => (
-                  <li key={job.company} className="rounded-2xl border border-edge bg-card p-4 sm:p-5">
-                    <div className="flex items-start gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-edge bg-bg font-display text-base font-bold text-ink"
-                      >
-                        {job.initials}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                          <h3 className="font-display text-base font-bold tracking-tight text-ink sm:text-lg">
-                            {job.company}
-                          </h3>
-                          <p className="text-sm text-muted">{job.period}</p>
-                        </div>
-                        <p className="mt-0.5 text-[15px] text-muted">
-                          {job.role}
-                          {job.note ? ` · ${job.note}` : ''}
-                        </p>
-                        {job.link && (
-                          <a
-                            href={job.link.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-line underline decoration-line/40 underline-offset-4 hover:decoration-line"
-                          >
-                            <LinkIcon />
-                            {job.link.label}
-                          </a>
-                        )}
-                      </div>
+                  <li key={job.company} className="relative pb-5 last:pb-0">
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full border-2 border-line bg-bg sm:-left-[31px]"
+                    />
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                      <h3 className="font-display text-base font-bold tracking-tight text-ink">
+                        {job.company}
+                      </h3>
+                      <p className="text-sm text-muted">{job.period}</p>
                     </div>
+                    <p className="mt-0.5 text-[15px] leading-snug text-muted">
+                      {job.role}
+                      {job.note ? ` · ${job.note}` : ''}
+                    </p>
+                    {job.link && (
+                      <a
+                        href={job.link.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-medium text-line underline decoration-line/40 underline-offset-4 hover:decoration-line"
+                      >
+                        <LinkIcon />
+                        {job.link.label}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ol>
@@ -312,7 +364,20 @@ export default function App() {
         </main>
 
         <footer className="pt-10 text-center text-sm text-muted">
-          Peterpaul Emmanuel Akintoye © {new Date().getFullYear()}
+          <p>Peterpaul Emmanuel Akintoye © {new Date().getFullYear()}</p>
+          <p className="mx-auto mt-2 max-w-2xl text-xs leading-relaxed">
+            Space textures:{' '}
+            <a
+              href="https://www.solarsystemscope.com/textures/"
+              target="_blank"
+              rel="noreferrer"
+              className="underline decoration-muted/40 underline-offset-2 hover:text-line"
+            >
+              Solar System Scope
+            </a>{' '}
+            (CC BY 4.0, resized and compressed). Nebula: NASA/CXC/CfA/S. Wolk, NASA/JPL-Caltech.
+            Galaxy: NASA/GSFC.
+          </p>
         </footer>
       </div>
     </div>
