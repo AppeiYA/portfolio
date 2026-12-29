@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { blueprint } from '../content/portfolio';
+import { Reveal } from './Reveal';
 
 function SwitchTrack({ on }: { on: boolean }) {
   return (
@@ -35,7 +36,7 @@ export function SystemBlueprint() {
 
         <ol className="relative mt-5 space-y-2">
           {nodes.map((item, i) => (
-            <li key={item.id}>
+            <Reveal key={item.id} as="li" variant="left" delay={i * 85}>
               <button
                 type="button"
                 onClick={() => setSelected(i)}
@@ -63,34 +64,36 @@ export function SystemBlueprint() {
                   <span className="font-mono text-xs leading-none text-line">↓</span>
                 </div>
               )}
-            </li>
+            </Reveal>
           ))}
         </ol>
       </div>
 
-      <div className="border border-edge bg-card p-4 sm:p-5" aria-live="polite">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-display text-base font-bold tracking-tight text-ink">
-            {node.title}
-          </h3>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={protect}
-            onClick={() => setProtect((value) => !value)}
-            className="inline-flex items-center gap-2.5 rounded-lg border border-edge bg-bg px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-line"
-          >
-            Show what the protection prevents
-            <SwitchTrack on={protect} />
-          </button>
+      <Reveal variant="zoom" delay={120}>
+        <div className="border border-edge bg-card p-4 sm:p-5" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="font-display text-base font-bold tracking-tight text-ink">
+              {node.title}
+            </h3>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={protect}
+              onClick={() => setProtect((value) => !value)}
+              className="inline-flex items-center gap-2.5 rounded-lg border border-edge bg-bg px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-line"
+            >
+              Show what the protection prevents
+              <SwitchTrack on={protect} />
+            </button>
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-muted">{node.detail}</p>
+          {protect && (
+            <p className="mt-3 border-l-2 border-line bg-bg px-3 py-2 text-sm leading-relaxed text-ink">
+              <strong className="font-semibold">Protects against:</strong> {node.prevents}
+            </p>
+          )}
         </div>
-        <p className="mt-3 text-sm leading-relaxed text-muted">{node.detail}</p>
-        {protect && (
-          <p className="mt-3 border-l-2 border-line bg-bg px-3 py-2 text-sm leading-relaxed text-ink">
-            <strong className="font-semibold">Protects against:</strong> {node.prevents}
-          </p>
-        )}
-      </div>
+      </Reveal>
     </div>
   );
 }

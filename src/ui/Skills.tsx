@@ -1,9 +1,10 @@
 import { techGroups, type TechGroup } from '../content/portfolio';
 import { LogoMark } from './Logos';
+import { Reveal } from './Reveal';
 
 function Layer({ group }: { group: TechGroup }) {
   return (
-    <div className="border border-edge bg-bg p-3.5">
+    <div className="h-full border border-edge bg-bg p-3.5">
       <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-line">
         {group.label}
       </p>
@@ -48,15 +49,28 @@ export function SkillsMap() {
       <div className="mt-4">
         {stack.map((item, i) => (
           <div key={item.label}>
-            <Layer group={item} />
-            {i < stack.length - 1 && <Arrow />}
+            <Reveal variant="float" delay={i * 110}>
+              <Layer group={item} />
+            </Reveal>
+            {i < stack.length - 1 && (
+              <Reveal variant="fade" delay={i * 110 + 60}>
+                <Arrow />
+              </Reveal>
+            )}
           </div>
         ))}
       </div>
 
       <div className="mt-4 grid gap-3 border-t border-dashed border-ink/40 pt-4 sm:grid-cols-2">
-        {cross.map((item) => (
-          <Layer key={item.label} group={item} />
+        {cross.map((item, i) => (
+          <Reveal
+            key={item.label}
+            variant={i % 2 === 0 ? 'left' : 'right'}
+            delay={i * 110}
+            className="h-full"
+          >
+            <Layer group={item} />
+          </Reveal>
         ))}
       </div>
     </div>

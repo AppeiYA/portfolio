@@ -84,6 +84,8 @@ export function ExperienceRail() {
       label="Experience"
       heading="Experience"
       note="Database records. Open a record to see its details."
+      headingVariant="right"
+      cardVariant="zoom"
       items={experience.map((item, index) => ({
         key: `${item.company}-${item.start}`,
         label: item.company,

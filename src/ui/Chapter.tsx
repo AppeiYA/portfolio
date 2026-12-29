@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Reveal } from './Reveal';
+import { Reveal, type RevealVariant } from './Reveal';
 
 export type ChapterSide = 'left' | 'right';
 
@@ -10,14 +10,16 @@ interface ChapterProps {
   heading: string;
   /** Side of the centre line on desktop (1024px and up). Phones always use the left line. */
   side: ChapterSide;
+  /** Motion style for the chapter heading. Body items animate individually. */
+  variant?: RevealVariant;
   /** Small label next to the heading, for example an "In progress" badge. */
   aside?: ReactNode;
   children: ReactNode;
 }
 
 // A chapter that sits on the request line. Desktop: centre line, alternating side.
-// Phones: left line. Each chapter brings its own body layout.
-export function Chapter({ id, number, label, heading, side, aside, children }: ChapterProps) {
+// Phones: left line. Each chapter brings its own body layout and item reveals.
+export function Chapter({ id, number, label, heading, side, variant = 'float', aside, children }: ChapterProps) {
   const left = side === 'left';
   const headingColumn = left
     ? 'lg:col-start-1 lg:row-start-1 lg:text-right lg:pr-2'
@@ -31,7 +33,7 @@ export function Chapter({ id, number, label, heading, side, aside, children }: C
       <span aria-hidden="true" className="chapter-line" />
       <span aria-hidden="true" className="chapter-node" />
       <div className="mx-auto w-full max-w-6xl pl-12 pr-5 lg:grid lg:grid-cols-2 lg:gap-x-24 lg:px-10">
-        <Reveal className={headingColumn}>
+        <Reveal variant={variant} className={headingColumn}>
           <div className="relative">
             <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-line">
               <span>{number}</span>
@@ -51,9 +53,7 @@ export function Chapter({ id, number, label, heading, side, aside, children }: C
             />
           </div>
         </Reveal>
-        <div className={bodyColumn}>
-          <Reveal>{children}</Reveal>
-        </div>
+        <div className={bodyColumn}>{children}</div>
       </div>
     </section>
   );
