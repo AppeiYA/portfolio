@@ -31,8 +31,8 @@ export function PremarkStory() {
   return (
     <div className="space-y-4">
       <Reveal variant="right">
-        <div className="border border-ink bg-card">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink bg-bg px-4 py-2.5 font-mono text-xs">
+        <div className="bg-card shadow-card">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-edge bg-bg px-4 py-2.5 font-mono text-xs">
             <span className="text-muted">premark · chat</span>
             <span className="font-medium text-ink" aria-live="polite">
               {signal ? 'After the signal' : 'Before the signal'}

@@ -41,7 +41,7 @@ export function SkillsMap() {
     .filter((item): item is TechGroup => item !== undefined);
 
   return (
-    <div className="blueprint border border-ink bg-card p-4 sm:p-5">
+    <div className="blueprint bg-card p-4 shadow-card sm:p-5">
       <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
         Architecture map
       </p>
@@ -61,7 +61,7 @@ export function SkillsMap() {
         ))}
       </div>
 
-      <div className="mt-4 grid gap-3 border-t border-dashed border-ink/40 pt-4 sm:grid-cols-2">
+      <div className="mt-4 grid gap-3 border-t border-dashed border-edge pt-4 sm:grid-cols-2">
         {cross.map((item, i) => (
           <Reveal
             key={item.label}
