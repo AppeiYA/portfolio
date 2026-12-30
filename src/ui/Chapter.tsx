@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Reveal, type RevealVariant } from './Reveal';
 
 export type ChapterSide = 'left' | 'right';
@@ -28,8 +28,40 @@ export function Chapter({ id, number, label, heading, side, variant = 'float', a
     ? 'mt-5 lg:col-start-1 lg:row-start-2 lg:mt-6 lg:pr-2'
     : 'mt-5 lg:col-start-2 lg:row-start-2 lg:mt-6 lg:pl-2';
 
+  const sectionRef = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(false);
+
+  // A section is active while it crosses the middle of the screen.
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const rect = el.getBoundingClientRect();
+      const probe = window.innerHeight / 2;
+      setActive(rect.top <= probe && rect.bottom > probe);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
   return (
-    <section id={id} className="relative scroll-mt-16 py-14 lg:py-20">
+    <section
+      ref={sectionRef}
+      id={id}
+      data-active={active}
+      className="relative scroll-mt-16 py-14 lg:py-20"
+    >
       <span aria-hidden="true" className="chapter-line" />
       <span aria-hidden="true" className="chapter-node" />
       <div className="mx-auto w-full max-w-6xl pl-12 pr-5 lg:grid lg:grid-cols-2 lg:gap-x-24 lg:px-10">

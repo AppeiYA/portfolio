@@ -1,7 +1,7 @@
 @theme {
   --color-bg: #f5f4ef;
   --color-ink: #0e1116;
-  --color-line: #c2410c;
+  --color-line: #2563eb;
   --color-ok: #15803d;
   --color-card: #ffffff;
   --color-edge: #d6d4cb;
@@ -20,7 +20,7 @@
 
 :root {
   color-scheme: light;
-  --focus-ring: #c2410c;
+  --focus-ring: #2563eb;
   --shadow-hard: #0e1116;
   --grid-line: rgba(14, 17, 22, 0.03);
   --grid-major: rgba(14, 17, 22, 0.055);
@@ -31,12 +31,12 @@
   color-scheme: dark;
   --color-bg: #0e1116;
   --color-ink: #f3f1e9;
-  --color-line: #fb923c;
+  --color-line: #60a5fa;
   --color-ok: #4ade80;
   --color-card: #161c24;
   --color-edge: #2c3440;
   --color-muted: #9aa6b5;
-  --focus-ring: #fb923c;
+  --focus-ring: #60a5fa;
   --shadow-hard: #3a4250;
   --grid-line: rgba(243, 241, 233, 0.028);
   --grid-major: rgba(243, 241, 233, 0.05);
@@ -78,6 +78,15 @@ body {
   border: 2px solid var(--color-line);
   background: var(--color-bg);
   transform: translate(-50%, -50%);
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* The stop square fills in when its section reaches the middle of the screen. */
+section[data-active='true'] > .chapter-node {
+  background: var(--color-line);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-line) 28%, transparent);
 }
 
 @media (min-width: 1024px) {
